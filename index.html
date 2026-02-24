@@ -1,0 +1,2900 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory Triage — Revolt BI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --gold: #EBA52D;
+      --gold-light: #fdf4e3;
+      --gold-mid: #f5d78e;
+      --gold-dark: #c88a1a;
+      --turquoise: #50D2D2;
+      --dark: #5A646E;
+      --charcoal: #000000;
+      --gray: #5A646E;
+      --gray-light: #9ca3af;
+      --gray-muted: #D2E1DC;
+      --light: #EBF5F0;
+      --bg: #EBF5F0;
+      --white: #ffffff;
+      --p1: #dc2626;
+      --p1-bg: #fef2f2;
+      --p1-light: #fecaca;
+      --p1-border: #f8b4b4;
+      --p2: #ea580c;
+      --p2-bg: #fff7ed;
+      --p2-light: #fed7aa;
+      --p2-border: #fdba74;
+      --p3: #d97706;
+      --p3-bg: #fffbeb;
+      --p3-light: #fde68a;
+      --p3-border: #fcd34d;
+      --p4: #2563eb;
+      --p4-bg: #eff6ff;
+      --p4-light: #bfdbfe;
+      --p4-border: #93c5fd;
+      --p5: #16a34a;
+      --p5-bg: #f0fdf4;
+      --p5-light: #bbf7d0;
+      --p5-border: #86efac;
+      --exit-color: #dc2626;
+      --exit-bg: #fef2f2;
+      --accel-color: #d97706;
+      --accel-bg: #fffbeb;
+      --protect-color: #16a34a;
+      --protect-bg: #f0fdf4;
+      --border: #D2E1DC;
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, .03);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, .05), 0 1px 2px rgba(0, 0, 0, .03);
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, .06), 0 2px 4px -2px rgba(0, 0, 0, .04);
+      --shadow-lg: 0 10px 25px -3px rgba(0, 0, 0, .08), 0 4px 6px -4px rgba(0, 0, 0, .04);
+      --shadow-xl: 0 20px 40px -5px rgba(0, 0, 0, .1);
+      --radius: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ━━━ NAV ━━━ */
+    .nav {
+      background: var(--charcoal);
+      padding: 0 2.5rem;
+      display: flex;
+      align-items: center;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, .04), 0 4px 16px rgba(0, 0, 0, .2);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      flex: 1;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      height: 36px;
+    }
+
+    .nav-brand img {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+
+    .nav-lang {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      margin-left: auto;
+      padding-left: 1.5rem;
+    }
+
+    .nav-lang a {
+      color: rgba(255, 255, 255, .35);
+      font-size: .72rem;
+      font-weight: 700;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      padding: .25rem .5rem;
+      border-radius: 4px;
+      transition: all .15s;
+    }
+
+    .nav-lang a:hover {
+      color: rgba(255, 255, 255, .7);
+    }
+
+    .nav-lang a.active {
+      color: #fff;
+      background: rgba(255, 255, 255, .1);
+    }
+
+    .nav-sep {
+      width: 1px;
+      height: 24px;
+      background: rgba(255, 255, 255, .08);
+    }
+
+    .nav-title {
+      color: rgba(255, 255, 255, .4);
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .nav-tabs {
+      display: flex;
+      height: 100%;
+    }
+
+    .nav-tab {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, .4);
+      padding: 0 1.5rem;
+      font-size: .82rem;
+      font-weight: 700;
+      cursor: pointer;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      border-bottom: 2px solid transparent;
+      transition: all .2s;
+      font-family: inherit;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .nav-tab:hover {
+      color: rgba(255, 255, 255, .7);
+    }
+
+    .nav-tab.active {
+      color: #fff;
+      border-bottom-color: var(--gold);
+    }
+
+    .nav-tab .tab-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .6rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, .08);
+      color: rgba(255, 255, 255, .4);
+    }
+
+    .nav-tab.active .tab-num {
+      background: var(--gold);
+      color: var(--charcoal);
+    }
+
+    /* ━━━ PAGE ━━━ */
+    .page {
+      display: none;
+      padding: 2.25rem 2.5rem 4rem;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    .page.active {
+      display: block;
+      animation: fadeUp .3s ease;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    /* ━━━ HEADER ━━━ */
+    .page-header {
+      margin-bottom: 2.25rem;
+      padding-bottom: 1.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-header h1 {
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: -.045em;
+      line-height: 1.15;
+      color: var(--charcoal);
+    }
+
+    .page-header .lead {
+      color: var(--gray);
+      font-size: .95rem;
+      margin-top: .5rem;
+      line-height: 1.65;
+      max-width: 800px;
+      font-weight: 400;
+    }
+
+    /* ━━━ SECTION LABELS ━━━ */
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-label .label-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .section-label span {
+      font-size: .75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--gray-light);
+      white-space: nowrap;
+    }
+
+    /* ━━━ SUMMARY BAR ━━━ */
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: .85rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .summary-kpi {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .summary-kpi .kpi-label {
+      font-size: .75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--gray-light);
+    }
+
+    .summary-kpi .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: -.04em;
+      color: var(--charcoal);
+      margin-top: .3rem;
+      line-height: 1;
+    }
+
+    .summary-kpi .kpi-sub {
+      font-size: .8rem;
+      color: var(--gray);
+      margin-top: .3rem;
+      font-weight: 400;
+    }
+
+    /* ━━━ CARD ━━━ */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow .2s;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.35rem;
+    }
+
+    .card-title {
+      font-size: .8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--gray);
+    }
+
+    .card-subtitle {
+      font-size: .8rem;
+      color: var(--gray-light);
+      font-weight: 400;
+    }
+
+    /* ━━━ PRIORITY CARDS — compact 5-col, expand inline ━━━ */
+    .pri-cards {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: .85rem;
+      margin-bottom: 1.75rem;
+    }
+
+    @media(max-width:1200px) {
+      .pri-cards {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media(max-width:768px) {
+      .pri-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pri-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: all .25s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .pri-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .pri-card.active {
+      box-shadow: var(--shadow-xl);
+      transform: none;
+      grid-column: 1/-1;
+    }
+
+    .pri-card-bar {
+      height: 3px;
+      width: 100%;
+    }
+
+    .pri-card-body {
+      padding: 1.25rem 1.25rem 1.1rem;
+    }
+
+    .pri-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: .55rem;
+    }
+
+    .pri-card-badge {
+      font-size: .75rem;
+      font-weight: 800;
+      padding: .25rem .6rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+
+    .pri-card-timeline {
+      font-size: .75rem;
+      font-weight: 700;
+      color: var(--gray-light);
+      letter-spacing: .03em;
+    }
+
+    .pri-card-action {
+      font-size: .95rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: .35rem;
+      letter-spacing: -.02em;
+      color: var(--charcoal);
+    }
+
+    .pri-card-desc {
+      font-size: .82rem;
+      color: var(--gray);
+      line-height: 1.55;
+    }
+
+    .pri-card-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .4rem .5rem;
+      padding-top: .6rem;
+      margin-top: .6rem;
+      border-top: 1px solid #D2E1DC;
+    }
+
+    .pri-metric {
+      text-align: center;
+      padding: .2rem 0;
+    }
+
+    .pri-metric-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      line-height: 1;
+    }
+
+    .pri-metric-label {
+      font-size: .7rem;
+      font-weight: 700;
+      color: var(--gray-light);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-top: .2rem;
+    }
+
+    .pri-card-expand-hint {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .3rem;
+      margin-top: .65rem;
+      padding-top: .65rem;
+      border-top: 1px solid #D2E1DC;
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--gray-light);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      transition: color .15s;
+    }
+
+    .pri-card:hover .pri-card-expand-hint {
+      color: var(--gray);
+    }
+
+    /* ━━━ INLINE EXPANDED DETAIL (inside the card) ━━━ */
+    .pri-card-detail {
+      display: none;
+      padding: 1.25rem 1.5rem 1.5rem;
+      border-top: 1px solid #D2E1DC;
+      animation: expandIn .3s ease;
+    }
+
+    .pri-card.active .pri-card-detail {
+      display: block;
+    }
+
+    @keyframes expandIn {
+      from {
+        opacity: 0
+      }
+
+      to {
+        opacity: 1
+      }
+    }
+
+    .pri-card.active .pri-card-body {
+      padding-bottom: .5rem;
+    }
+
+    .pri-card.active .pri-card-metrics {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .pri-detail-reasoning {
+      background: #EBF5F0;
+      border-radius: 10px;
+      border-left: 3px solid var(--gold);
+      padding: .85rem 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .pri-detail-reasoning .reason-label {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--gold-dark);
+      margin-bottom: .35rem;
+    }
+
+    .pri-detail-reasoning .reason-text {
+      font-size: .88rem;
+      color: var(--gray);
+      line-height: 1.6;
+    }
+
+    /* Archetype chips inside expanded card */
+    .archetype-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: .7rem;
+    }
+
+    .archetype-chip {
+      background: #EBF5F0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .75rem 1rem;
+      transition: all .15s;
+    }
+
+    .archetype-chip:hover {
+      border-color: var(--gray-muted);
+      background: #EBF5F0;
+    }
+
+    .archetype-chip-top {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      margin-bottom: .35rem;
+    }
+
+    .archetype-chip-name {
+      font-size: .88rem;
+      font-weight: 700;
+      color: var(--charcoal);
+    }
+
+    .archetype-chip-action {
+      font-size: .7rem;
+      font-weight: 700;
+      padding: .2rem .5rem;
+      border-radius: 5px;
+    }
+
+    .archetype-chip-reason {
+      font-size: .8rem;
+      color: var(--gray);
+      line-height: 1.55;
+      margin-bottom: .45rem;
+    }
+
+    .archetype-chip-attrs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .3rem;
+    }
+
+    .attr-pill {
+      font-size: .68rem;
+      font-weight: 600;
+      padding: .15rem .5rem;
+      border-radius: 5px;
+      background: #D2E1DC;
+      color: var(--gray);
+    }
+
+    /* ━━━ TIER WATERFALL ━━━ */
+    .tier-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .tier-header {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      margin-bottom: .65rem;
+    }
+
+    .tier-badge {
+      font-size: .72rem;
+      font-weight: 800;
+      padding: .25rem .7rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .tier-badge.exit {
+      background: var(--exit-bg);
+      color: var(--exit-color);
+    }
+
+    .tier-badge.accelerate {
+      background: var(--accel-bg);
+      color: var(--accel-color);
+    }
+
+    .tier-badge.protect {
+      background: var(--protect-bg);
+      color: var(--protect-color);
+    }
+
+    .tier-name {
+      font-size: .9rem;
+      font-weight: 800;
+      color: var(--charcoal);
+      letter-spacing: -.01em;
+    }
+
+    .tier-sub {
+      font-size: .82rem;
+      color: var(--gray);
+      font-weight: 400;
+    }
+
+    .tier-action-row {
+      display: grid;
+      grid-template-columns: 100px 1fr 60px 80px 160px 90px 90px;
+      gap: .75rem;
+      align-items: center;
+      padding: .7rem 1rem;
+      border-bottom: 1px solid #D2E1DC;
+      transition: background .1s;
+    }
+
+    .tier-action-row:last-child {
+      border-bottom: none;
+    }
+
+    .tier-action-row:hover {
+      background: #EBF5F0;
+    }
+
+    .tier-action-name {
+      font-size: .88rem;
+      font-weight: 700;
+      color: var(--charcoal);
+    }
+
+    .tier-action-directive {
+      font-size: .82rem;
+      color: var(--gray);
+      line-height: 1.45;
+    }
+
+    .tier-action-bar {
+      height: 26px;
+      background: #D2E1DC;
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .tier-action-fill {
+      height: 100%;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      padding-left: 8px;
+      font-size: .72rem;
+      font-weight: 700;
+      color: #fff;
+      transition: width .6s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .tier-action-val {
+      font-size: .82rem;
+      font-weight: 700;
+      text-align: right;
+      color: var(--dark);
+    }
+
+    /* ━━━ FILTERS ━━━ */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-bottom: 1.5rem;
+      align-items: center;
+    }
+
+    .filter-bar label {
+      font-size: .75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--gray-light);
+      margin-right: -.05rem;
+    }
+
+    select {
+      padding: .5rem .9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: .84rem;
+      font-family: inherit;
+      background: var(--white);
+      cursor: pointer;
+      color: var(--dark);
+      font-weight: 500;
+      transition: all .15s;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239ca3af'%3E%3Cpath d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right .6rem center;
+      padding-right: 1.8rem;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(80, 210, 210, .12);
+    }
+
+    /* ━━━ TABLE ━━━ */
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 520px;
+      overflow-y: auto;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .84rem;
+    }
+
+    th {
+      background: #EBF5F0;
+      position: sticky;
+      top: 0;
+      padding: .7rem .75rem;
+      text-align: left;
+      font-weight: 700;
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--gray);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+      z-index: 1;
+      transition: color .15s;
+    }
+
+    th:hover {
+      color: var(--charcoal);
+    }
+
+    td {
+      padding: .6rem .75rem;
+      border-bottom: 1px solid #D2E1DC;
+      white-space: nowrap;
+    }
+
+    tr:hover td {
+      background: #EBF5F0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: .22rem .6rem;
+      border-radius: 6px;
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .01em;
+    }
+
+    .b-p1 {
+      background: var(--p1-bg);
+      color: var(--p1);
+    }
+
+    .b-p2 {
+      background: var(--p2-bg);
+      color: var(--p2);
+    }
+
+    .b-p3 {
+      background: var(--p3-bg);
+      color: var(--p3);
+    }
+
+    .b-p4 {
+      background: var(--p4-bg);
+      color: var(--p4);
+    }
+
+    .b-p5 {
+      background: var(--p5-bg);
+      color: var(--p5);
+    }
+
+    .b-risk {
+      background: #f5f3ff;
+      color: #7c3aed;
+    }
+
+    .b-exit {
+      background: var(--exit-bg);
+      color: var(--exit-color);
+    }
+
+    .b-accelerate {
+      background: var(--accel-bg);
+      color: var(--accel-color);
+    }
+
+    .b-protect {
+      background: var(--protect-bg);
+      color: var(--protect-color);
+    }
+
+    .b-action {
+      background: var(--gold-light);
+      color: #92600a;
+      font-weight: 600;
+    }
+
+    .b-season {
+      background: #D2E1DC;
+      color: var(--gray);
+    }
+
+    .text-r {
+      text-align: right;
+    }
+
+    .mono {
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: .78rem;
+      font-weight: 600;
+      color: #9ca3af;
+    }
+
+    /* ━━━ PAGE 2: ARCHETYPES ━━━ */
+    .arch-filter-row {
+      display: flex;
+      gap: .5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .arch-filter-btn {
+      padding: .45rem .95rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--white);
+      font-size: .8rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all .15s;
+      color: var(--gray);
+    }
+
+    .arch-filter-btn:hover {
+      border-color: var(--gray-muted);
+      color: var(--charcoal);
+    }
+
+    .arch-filter-btn.active {
+      background: var(--charcoal);
+      color: #fff;
+      border-color: var(--charcoal);
+    }
+
+    .arch-filter-btn.active-exit {
+      background: var(--exit-color);
+      color: #fff;
+      border-color: var(--exit-color);
+    }
+
+    .arch-filter-btn.active-accel {
+      background: var(--accel-color);
+      color: #fff;
+      border-color: var(--accel-color);
+    }
+
+    .arch-filter-btn.active-protect {
+      background: var(--protect-color);
+      color: #fff;
+      border-color: var(--protect-color);
+    }
+
+    .arch-catalog {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .85rem;
+    }
+
+    @media(max-width:1100px) {
+      .arch-catalog {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media(max-width:700px) {
+      .arch-catalog {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .arch-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: all .2s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .arch-card:hover {
+      box-shadow: var(--shadow);
+      transform: translateY(-2px);
+    }
+
+    .arch-card-bar {
+      height: 3px;
+      width: 100%;
+    }
+
+    .arch-card-body {
+      padding: 1.15rem 1.3rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .arch-card-header {
+      margin-bottom: .55rem;
+    }
+
+    .arch-card-name {
+      font-size: .95rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      color: var(--charcoal);
+      margin-bottom: .3rem;
+      line-height: 1.2;
+    }
+
+    .arch-card-badges {
+      display: flex;
+      gap: .3rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .arch-card-action-box {
+      margin-bottom: .6rem;
+      padding: .55rem .7rem;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+    }
+
+    .arch-card-action-label {
+      font-size: .68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      flex-shrink: 0;
+    }
+
+    .arch-card-action-text {
+      font-size: .84rem;
+      font-weight: 600;
+      color: var(--charcoal);
+      line-height: 1.4;
+    }
+
+    .arch-card-reason {
+      font-size: .82rem;
+      color: var(--gray);
+      line-height: 1.55;
+      margin-bottom: .65rem;
+      flex: 1;
+    }
+
+    .arch-card-attrs {
+      margin-bottom: .55rem;
+    }
+
+    .arch-card-attrs-title {
+      font-size: .68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--gray-light);
+      margin-bottom: .4rem;
+    }
+
+    .arch-attr-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .3rem;
+    }
+
+    .arch-attr-tag {
+      font-size: .7rem;
+      font-weight: 600;
+      padding: .18rem .5rem;
+      border-radius: 5px;
+      background: #D2E1DC;
+      color: var(--gray);
+    }
+
+    .arch-attr-tag.fixed {
+      background: var(--charcoal);
+      color: #fff;
+    }
+
+    .arch-card-stats {
+      display: flex;
+      gap: 1rem;
+      padding-top: .55rem;
+      margin-top: auto;
+      border-top: 1px solid #D2E1DC;
+    }
+
+    .arch-stat-label {
+      font-size: .68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--gray-light);
+    }
+
+    .arch-stat-val {
+      font-size: .92rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin-top: .1rem;
+    }
+
+    /* ━━━ INPUT DRIVERS SECTION ━━━ */
+    .drivers-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .drivers-section-title {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--gray-light);
+      margin-bottom: .75rem;
+    }
+
+    .driver-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .6rem;
+      align-items: stretch;
+    }
+
+    .driver-item {
+      position: relative;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: .75rem 1rem;
+      cursor: pointer;
+      transition: border-color .15s, box-shadow .15s;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .driver-item:hover {
+      border-color: var(--gray-muted);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .driver-item.open {
+      grid-column: 1 / -1;
+      order: -1;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold), var(--shadow);
+    }
+
+    .driver-item-top {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+
+    .driver-item-name {
+      font-size: .85rem;
+      font-weight: 800;
+      color: var(--charcoal);
+      letter-spacing: -.01em;
+      white-space: nowrap;
+    }
+
+    .driver-item-sep {
+      width: 1px;
+      height: 14px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .driver-item-desc {
+      font-size: .78rem;
+      color: var(--gray);
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .driver-item-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .3rem;
+      margin-top: auto;
+      padding-top: .5rem;
+    }
+
+    .driver-pill {
+      font-size: .7rem;
+      font-weight: 600;
+      padding: .15rem .5rem;
+      border-radius: 5px;
+      background: var(--charcoal);
+      color: #fff;
+    }
+
+    .driver-item-chevron {
+      margin-left: auto;
+      font-size: .65rem;
+      color: var(--gray-light);
+      transition: transform .2s;
+      flex-shrink: 0;
+    }
+
+    .driver-item.open .driver-item-chevron {
+      transform: rotate(180deg);
+    }
+
+    .driver-dropdown {
+      display: none;
+      margin-top: .65rem;
+      padding-top: .6rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .driver-item.open .driver-dropdown {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 0 2rem;
+    }
+
+    .driver-val-row {
+      display: flex;
+      align-items: baseline;
+      gap: .5rem;
+      padding: .5rem 0;
+      border-bottom: 1px solid #f0f4f2;
+    }
+
+    .driver-val-row:last-child {
+      border-bottom: none;
+    }
+
+    .driver-val-name {
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--charcoal);
+      min-width: 90px;
+      flex-shrink: 0;
+    }
+
+    .driver-val-def {
+      font-size: .78rem;
+      color: var(--gray);
+      line-height: 1.45;
+    }
+
+    @media(max-width:1100px) {
+      .driver-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media(max-width:700px) {
+      .driver-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ━━━ PAGE 3: ASK ME (CHAT MOCKUP) ━━━ */
+    .chat-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .chat-powered {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--gray-light);
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: .3rem .8rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .chat-powered svg { flex-shrink: 0; }
+
+    .chat-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .chat-exchange {
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+    }
+
+    /* User message */
+    .chat-user {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .chat-user-bubble {
+      background: var(--charcoal);
+      color: #fff;
+      padding: .65rem 1rem;
+      border-radius: var(--radius) var(--radius) 4px var(--radius);
+      font-size: .88rem;
+      font-weight: 500;
+      max-width: 75%;
+      line-height: 1.5;
+    }
+
+    /* AI message */
+    .chat-ai {
+      display: flex;
+      gap: .6rem;
+      align-items: flex-start;
+    }
+
+    .chat-ai-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #29B5E8, #50D2D2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .chat-ai-avatar svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .chat-ai-body {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 4px var(--radius) var(--radius) var(--radius);
+      padding: 1rem 1.15rem;
+      flex: 1;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .chat-ai-body p {
+      font-size: .85rem;
+      color: var(--dark);
+      line-height: 1.6;
+      margin-bottom: .6rem;
+    }
+
+    .chat-ai-body p:last-child { margin-bottom: 0; }
+
+    .chat-ai-body strong {
+      color: var(--charcoal);
+      font-weight: 700;
+    }
+
+    .chat-ai-body .chat-insight {
+      background: #f0fafb;
+      border-left: 3px solid #29B5E8;
+      padding: .5rem .75rem;
+      border-radius: 0 6px 6px 0;
+      margin: .6rem 0;
+      font-size: .82rem;
+      color: var(--dark);
+      line-height: 1.55;
+    }
+
+    .chat-chart-wrap {
+      margin: .75rem 0;
+      background: #fafcfb;
+      border: 1px solid #e8efec;
+      border-radius: 8px;
+      padding: .75rem;
+      overflow-x: auto;
+    }
+
+    .chat-chart-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .chat-chart-title {
+      font-size: .7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--gray-light);
+      margin-bottom: .5rem;
+    }
+
+    .chat-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: .6rem 0;
+      font-size: .8rem;
+    }
+
+    .chat-table th {
+      text-align: left;
+      font-size: .68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--gray-light);
+      padding: .4rem .5rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .chat-table td {
+      padding: .4rem .5rem;
+      border-bottom: 1px solid #f0f4f2;
+      color: var(--dark);
+    }
+
+    .chat-table tr:last-child td { border-bottom: none; }
+
+    .chat-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .chat-table .tag {
+      font-size: .68rem;
+      font-weight: 600;
+      padding: .1rem .4rem;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .tag-slow { background: #fef2f2; color: #dc2626; }
+    .tag-medium { background: #fffbeb; color: #d97706; }
+    .tag-fast { background: #f0fdf4; color: #16a34a; }
+
+    .chat-input-bar {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: .7rem 1rem;
+      margin-top: 1.5rem;
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .chat-input-bar input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: .88rem;
+      font-family: inherit;
+      color: var(--gray-light);
+      background: transparent;
+      cursor: not-allowed;
+    }
+
+    .chat-input-bar .chat-send-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--charcoal);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: not-allowed;
+      opacity: .4;
+    }
+
+    .chat-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .5rem;
+      margin: .6rem 0;
+    }
+
+    .chat-kpi {
+      text-align: center;
+      padding: .5rem;
+      background: #f8fafa;
+      border-radius: 8px;
+      border: 1px solid #e8efec;
+    }
+
+    .chat-kpi-val {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--charcoal);
+      letter-spacing: -.02em;
+    }
+
+    .chat-kpi-val.green { color: #16a34a; }
+    .chat-kpi-val.red { color: #dc2626; }
+    .chat-kpi-val.amber { color: #d97706; }
+
+    .chat-kpi-label {
+      font-size: .65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--gray-light);
+      margin-top: .15rem;
+    }
+
+    .dash-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .page-footer {
+      text-align: center;
+      padding: 2rem 0 0;
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+    }
+
+    .page-footer p {
+      font-size: .78rem;
+      color: var(--gray-light);
+      font-weight: 400;
+    }
+
+    .page-footer span {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #D2E1DC;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #5A646E;
+    }
+
+    .settings-btn {
+      padding: .35rem .7rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--white);
+      font-size: .82rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      color: var(--gray);
+      transition: all .15s;
+    }
+    .settings-btn:hover { border-color: var(--gray-muted); color: var(--charcoal); }
+    .settings-btn.active { background: var(--charcoal); color: #fff; border-color: var(--charcoal); }
+  </style>
+</head>
+
+<body>
+
+  <nav class="nav">
+    <div class="nav-left">
+      <div class="nav-brand"><img src="data:image/png;base64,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" alt="Revolt BI"></div>
+      <div class="nav-sep"></div>
+      <div class="nav-title">Inventory Triage & Disposition</div>
+    </div>
+    <div class="nav-tabs" id="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('dashboard')"><span class="tab-num">1</span>Outcomes</button>
+      <button class="nav-tab" onclick="showPage('tree')"><span class="tab-num">2</span>Profiles</button>
+      <button class="nav-tab" onclick="showPage('ask')"><span class="tab-num">3</span>Ask Your Data</button>
+      <button class="nav-tab" onclick="showPage('settings')"><span class="tab-num">4</span>Settings</button>
+    </div>
+    <div class="nav-lang">
+      <a href="index.html" class="active">EN</a>
+      <a href="cs.html">CZ</a>
+    </div>
+  </nav>
+
+  <!-- ==================== PAGE 1: OUTCOMES ==================== -->
+  <div id="page-dashboard" class="page active">
+    <div class="page-header">
+      <h1>Disposition Outcomes</h1>
+      <p class="lead">This tool helps garden &amp; DIY retailers resolve warehouse overstock by classifying every SKU into a prioritised action — from immediate removal through accelerated sell-through to strategic protection. Each item is scored on nine attributes (season, volume, turnover, margin, price sensitivity, campaign responsiveness, location, expiration, lead time) and assigned to one of 15 stock profiles with a concrete disposition recommendation and timeline.</p>
+    </div>
+
+    <div class="summary-bar" id="summary-bar"></div>
+
+    <div class="section-label"><span>Priority Action Tiers</span>
+      <div class="label-line"></div>
+    </div>
+    <div class="pri-cards" id="pri-cards"></div>
+
+    <div class="section-label" style="margin-top:.5rem"><span>Tier Waterfall</span>
+      <div class="label-line"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Tier Waterfall</div>
+        <div class="card-subtitle">Actions prioritised by urgency tier, with financial impact</div>
+      </div>
+      <div class="waterfall-col-header" style="display:grid;grid-template-columns:100px 1fr 60px 80px 160px 90px 90px;padding:.5rem .75rem;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-light)">
+        <div>Action</div><div>Directive</div><div style="text-align:center">SKUs</div><div style="text-align:right">Value</div><div>Space (PE)</div><div style="text-align:right">Action Cost</div><div style="text-align:right">Benefit</div>
+      </div>
+      <div id="tier-waterfall"></div>
+    </div>
+
+    <div class="section-label"><span>Detail & Filters</span>
+      <div class="label-line"></div>
+    </div>
+
+    <div class="filter-bar">
+      <label>Filter:</label>
+      <select id="f-priority" onchange="applyFilters()">
+        <option value="all">All Priorities</option>
+        <option value="P1">P1 Urgent</option>
+        <option value="P2">P2 High</option>
+        <option value="P3">P3 Medium</option>
+        <option value="P4">P4 Low</option>
+        <option value="P5">P5 Hold</option>
+      </select>
+      <select id="f-season" onchange="applyFilters()">
+        <option value="all">All Seasons</option>
+        <option value="End-of-Life">End-of-Life</option>
+        <option value="In-Season">In-Season</option>
+        <option value="Off-Season">Off-Season</option>
+        <option value="Evergreen">Evergreen</option>
+      </select>
+      <select id="f-location" onchange="applyFilters()">
+        <option value="all">All Locations</option>
+        <option value="Hlavní sklad">Hlavní sklad</option>
+        <option value="Sklad B">Sklad B</option>
+        <option value="Venkovní">Venkovní</option>
+        <option value="External">External</option>
+      </select>
+      <select id="f-action" onchange="applyFilters()">
+        <option value="all">All Actions</option>
+      </select>
+      <select id="f-risk" onchange="applyFilters()">
+        <option value="all">All Risk</option>
+        <option value="High Risk">High Risk</option>
+        <option value="Medium Risk">Medium Risk</option>
+        <option value="Low Risk">Low Risk</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">SKU Detail <span style="font-weight:400;text-transform:none;letter-spacing:0"
+            id="table-count"></span></div>
+        <div class="card-subtitle">Click headers to sort</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortTable(0)">SKU</th>
+              <th onclick="sortTable(1)">Product</th>
+              <th onclick="sortTable(2)">Season</th>
+              <th onclick="sortTable(3)">Location</th>
+              <th onclick="sortTable(4)">Expiration</th>
+              <th onclick="sortTable(5)">Lead Time</th>
+              <th onclick="sortTable(6)">Days Cover</th>
+              <th onclick="sortTable(7)">Margin</th>
+              <th onclick="sortTable(8)" class="text-r">Qty</th>
+              <th onclick="sortTable(9)" class="text-r">PE</th>
+              <th onclick="sortTable(10)" class="text-r">Stock Val</th>
+              <th onclick="sortTable(11)">Priority</th>
+              <th onclick="sortTable(12)">Tier</th>
+              <th onclick="sortTable(13)">Action</th>
+              <th onclick="sortTable(14)">Risk</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <p>Inventory Triage &amp; Disposition Model — <span>revolt.bi</span> — Illustrative data for demonstration purposes</p>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 2: ARCHETYPES ==================== -->
+  <div id="page-tree" class="page">
+    <div class="page-header">
+      <h1>Stock Profiles</h1>
+      <p class="lead">The decision engine groups SKUs into 15 stock profiles — recurring combinations of season, volume, turnover, margin, and lever responsiveness, location, expiration, and lead time that always produce the same disposition action. Use the filters below to explore each profile, its business rationale, and the recommended intervention.</p>
+    </div>
+
+    <!-- INPUT DRIVERS -->
+    <div class="drivers-section">
+      <div class="drivers-section-title">Input Drivers</div>
+      <div class="driver-row">
+
+        <div class="driver-item" onclick="toggleDriver(this)">
+          <div class="driver-item-top">
+            <span class="driver-item-name">Season</span>
+            <span class="driver-item-sep"></span>
+            <span class="driver-item-desc">Determines liquidation urgency — EOL items have no future demand; off-season items may recover</span>
+            <span class="driver-item-chevron">▼</span>
+          </div>
+          <div class="driver-item-pills">
+            <span class="driver-pill">End-of-Life</span>
+            <span class="driver-pill">In-Season</span>
+            <span class="driver-pill">Off-Season</span>
+            <span class="driver-pill">Evergreen</span>
+          </div>
+          <div class="driver-dropdown">
+            <div class="driver-val-row"><span class="driver-val-name">End-of-Life</span><span class="driver-val-def">Discontinued or failed season — no future replenishment planned. Demand will only decline. Triggers immediate exit actions.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">In-Season</span><span class="driver-val-def">Currently in its peak demand window (e.g. mowers Apr–Sep). Slow movers here are reclassified as distressed — healthy ones are protected.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">Off-Season</span><span class="driver-val-def">Recurring product outside its demand window (e.g. snow blowers in July). Hold economics decide: relocate if recovery > carrying cost, exit if not.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">Evergreen</span><span class="driver-val-def">No seasonal pattern — sells year-round at a steady baseline rate. Lower urgency; only slow + low-margin evergreen items need intervention.</span></div>
+          </div>
+        </div>
+
+        <div class="driver-item" onclick="toggleDriver(this)">
+          <div class="driver-item-top">
+            <span class="driver-item-name">Volume</span>
+            <span class="driver-item-sep"></span>
+            <span class="driver-item-desc">Controls space urgency — palette items block new goods arrival; small items have negligible footprint</span>
+            <span class="driver-item-chevron">▼</span>
+          </div>
+          <div class="driver-item-pills">
+            <span class="driver-pill">Palette</span>
+            <span class="driver-pill">Medium</span>
+            <span class="driver-pill">Small</span>
+          </div>
+          <div class="driver-dropdown">
+            <div class="driver-val-row"><span class="driver-val-name">Palette</span><span class="driver-val-def">≥ 2.0 palette equivalents. Major space blocker — every day it stays destroys warehouse throughput. Escalates priority by 1–2 levels.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">Medium</span><span class="driver-val-def">0.3 – 1.9 palette equivalents. Meaningful footprint but manageable. Warrants action at P2–P3 if other drivers are poor.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">Small</span><span class="driver-val-def">< 0.3 palette equivalents. Shelf-level items — moving them often costs more than keeping them. Rarely triggers urgent action.</span></div>
+          </div>
+        </div>
+
+        <div class="driver-item" onclick="toggleDriver(this)">
+          <div class="driver-item-top">
+            <span class="driver-item-name">Turnover</span>
+            <span class="driver-item-sep"></span>
+            <span class="driver-item-desc">Measures sell-through velocity — slow items won't self-clear; fast items earn their space</span>
+            <span class="driver-item-chevron">▼</span>
+          </div>
+          <div class="driver-item-pills">
+            <span class="driver-pill">Fast</span>
+            <span class="driver-pill">Medium</span>
+            <span class="driver-pill">Slow</span>
+          </div>
+          <div class="driver-dropdown">
+            <div class="driver-val-row"><span class="driver-val-name">Fast</span><span class="driver-val-def">> 8 units/month or stock cover < 45 days. Active seller — self-clears without intervention. Protect from blanket discounting.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">Medium</span><span class="driver-val-def">3–8 units/month or stock cover 45–120 days. Moving but won't self-clear within the crisis window. Right lever can accelerate.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">Slow</span><span class="driver-val-def">< 3 units/month or stock cover > 120 days. Stagnant — won't clear without aggressive intervention or exit. Primary escalation driver.</span></div>
+          </div>
+        </div>
+
+        <div class="driver-item" onclick="toggleDriver(this)">
+          <div class="driver-item-top">
+            <span class="driver-item-name">Margin</span>
+            <span class="driver-item-sep"></span>
+            <span class="driver-item-desc">Sets the cost of discounting — high-margin items lose more value per percentage point cut</span>
+            <span class="driver-item-chevron">▼</span>
+          </div>
+          <div class="driver-item-pills">
+            <span class="driver-pill">High</span>
+            <span class="driver-pill">Medium</span>
+            <span class="driver-pill">Low</span>
+          </div>
+          <div class="driver-dropdown">
+            <div class="driver-val-row"><span class="driver-val-name">High</span><span class="driver-val-def">> 35% gross margin. Worth protecting — discounting destroys significant value. Prefer campaign levers or relocation over price cuts.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">Medium</span><span class="driver-val-def">15–35% gross margin. Standard retail margin. Some room to discount — moderate price cuts are economically justified if turnover improves.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">Low</span><span class="driver-val-def">< 15% gross margin. Little value to protect. Aggressive clearance or bundling has low opportunity cost — just move the units.</span></div>
+          </div>
+        </div>
+
+        <div class="driver-item" onclick="toggleDriver(this)">
+          <div class="driver-item-top">
+            <span class="driver-item-name">Price Sensitivity</span>
+            <span class="driver-item-sep"></span>
+            <span class="driver-item-desc">Determines if discounting works — high sensitivity means price cuts drive traffic and volume</span>
+            <span class="driver-item-chevron">▼</span>
+          </div>
+          <div class="driver-item-pills">
+            <span class="driver-pill">High</span>
+            <span class="driver-pill">Low</span>
+            <span class="driver-pill">Unknown</span>
+          </div>
+          <div class="driver-dropdown">
+            <div class="driver-val-row"><span class="driver-val-name">High</span><span class="driver-val-def">Demand elasticity > 1.5 — a 20% price cut drives > 30% volume uplift. Discount is a traffic driver that pulls people in-store for other purchases too.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">Low</span><span class="driver-val-def">Demand elasticity ≤ 1.5 — price cuts don't meaningfully change purchase behaviour. Discounting just destroys margin. Use campaign or bundle levers instead.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">Unknown</span><span class="driver-val-def">No price test data available — item hasn't been discounted yet. Engine treats cautiously, avoids routing to scrap/export.</span></div>
+          </div>
+        </div>
+
+        <div class="driver-item" onclick="toggleDriver(this)">
+          <div class="driver-item-top">
+            <span class="driver-item-name">Campaign Response</span>
+            <span class="driver-item-sep"></span>
+            <span class="driver-item-desc">Determines if marketing works — high response means awareness, not price, is the bottleneck</span>
+            <span class="driver-item-chevron">▼</span>
+          </div>
+          <div class="driver-item-pills">
+            <span class="driver-pill">High</span>
+            <span class="driver-pill">Low</span>
+            <span class="driver-pill">Unknown</span>
+          </div>
+          <div class="driver-dropdown">
+            <div class="driver-val-row"><span class="driver-val-name">High</span><span class="driver-val-def">Campaign uplift > 25% — email, social, in-store displays drive meaningful incremental sales without any price reduction. Preserves full margin.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">Low</span><span class="driver-val-def">Campaign uplift ≤ 25% — marketing spend doesn't move the needle. If price sensitivity is also low, no domestic lever exists → export or exit.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">Unknown</span><span class="driver-val-def">No campaign data available — item hasn't been marketed yet. Engine treats as possible lever, avoids premature exit.</span></div>
+          </div>
+        </div>
+
+        <div class="driver-item" onclick="toggleDriver(this)">
+          <div class="driver-item-top">
+            <span class="driver-item-name">Location</span>
+            <span class="driver-item-sep"></span>
+            <span class="driver-item-desc">Determines space cost and accessibility — main warehouse space is most expensive</span>
+            <span class="driver-item-chevron">&#9660;</span>
+          </div>
+          <div class="driver-item-pills">
+            <span class="driver-pill">Main Warehouse</span>
+            <span class="driver-pill">Warehouse B</span>
+            <span class="driver-pill">Outdoor</span>
+            <span class="driver-pill">External</span>
+          </div>
+          <div class="driver-dropdown">
+            <div class="driver-val-row"><span class="driver-val-name">Main Warehouse</span><span class="driver-val-def">Primary facility with highest space cost per PE. Items here block new goods arrival directly. Highest urgency for slow movers.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">Warehouse B</span><span class="driver-val-def">Secondary facility with moderate space cost. Less pressure than main warehouse but still valuable capacity. Medium urgency.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">Outdoor</span><span class="driver-val-def">Outdoor storage area with low space cost. Suitable for weather-resistant items. Lower urgency but limited accessibility in winter.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">External</span><span class="driver-val-def">Third-party or rented storage. Lowest space cost but adds logistics overhead for retrieval. Used for seasonal holds.</span></div>
+          </div>
+        </div>
+
+        <div class="driver-item" onclick="toggleDriver(this)">
+          <div class="driver-item-top">
+            <span class="driver-item-name">Expiration</span>
+            <span class="driver-item-sep"></span>
+            <span class="driver-item-desc">Hard deadline urgency — expiring items lose all value past their date</span>
+            <span class="driver-item-chevron">&#9660;</span>
+          </div>
+          <div class="driver-item-pills">
+            <span class="driver-pill">Expiring Soon</span>
+            <span class="driver-pill">Normal</span>
+            <span class="driver-pill">None</span>
+          </div>
+          <div class="driver-dropdown">
+            <div class="driver-val-row"><span class="driver-val-name">Expiring Soon</span><span class="driver-val-def">≤ 60 days to expiration. Hard deadline — every day reduces recoverable value. Triggers immediate discount or liquidation regardless of other attributes.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">Normal</span><span class="driver-val-def">> 60 days to expiration. Enough runway for standard sell-through. Monitor but no urgency escalation needed.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">None</span><span class="driver-val-def">No expiration date. Durable goods — urgency driven entirely by other factors like season and turnover.</span></div>
+          </div>
+        </div>
+
+        <div class="driver-item" onclick="toggleDriver(this)">
+          <div class="driver-item-top">
+            <span class="driver-item-name">Lead Time</span>
+            <span class="driver-item-sep"></span>
+            <span class="driver-item-desc">Replenishment flexibility — long lead times make aggressive clearance riskier</span>
+            <span class="driver-item-chevron">&#9660;</span>
+          </div>
+          <div class="driver-item-pills">
+            <span class="driver-pill">Short</span>
+            <span class="driver-pill">Medium</span>
+            <span class="driver-pill">Long</span>
+          </div>
+          <div class="driver-dropdown">
+            <div class="driver-val-row"><span class="driver-val-name">Short</span><span class="driver-val-def">< 14 days. Easy to replenish — aggressive clearance is low risk because restocking is fast if demand rebounds.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">Medium</span><span class="driver-val-def">14–45 days. Moderate replenishment window. Balance clearance speed against restock risk.</span></div>
+            <div class="driver-val-row"><span class="driver-val-name">Long</span><span class="driver-val-def">> 45 days. Hard to replace — clearing aggressively risks stockout if demand returns. Prefer relocation over liquidation.</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="arch-filter-row" id="arch-filters"></div>
+    <div class="arch-catalog" id="arch-catalog"></div>
+    <div class="page-footer">
+      <p>Stock Profiles — <span>revolt.bi</span> — 15 profiles across 300+ combinations</p>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 3: ASK ME ==================== -->
+  <div id="page-ask" class="page">
+    <div class="page-header">
+      <h1>Ask Your Data</h1>
+      <p class="lead">Conversational analytics powered by Snowflake Intelligence. Ask natural-language questions about your inventory data — get answers, charts, and actionable recommendations in real time.</p>
+    </div>
+
+    <div class="chat-wrap">
+      <div class="chat-powered">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="#29B5E8"/></svg>
+        Powered by Snowflake Intelligence · Cortex Analyst
+      </div>
+
+      <div class="chat-thread">
+
+        <!-- ─── Exchange 1 ─── -->
+        <div class="chat-exchange">
+          <div class="chat-user">
+            <div class="chat-user-bubble">Which categories have the slowest turnover right now?</div>
+          </div>
+          <div class="chat-ai">
+            <div class="chat-ai-avatar"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="#fff"/></svg></div>
+            <div class="chat-ai-body">
+              <p>Here's the <strong>average monthly turnover rate</strong> by product category, ranked slowest to fastest. Turnover = units sold ÷ average stock on hand.</p>
+              <div class="chat-chart-wrap">
+                <div class="chat-chart-title">Turnover Rate by Category (units/month avg)</div>
+                <svg viewBox="0 0 700 220" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Grid lines -->
+                  <line x1="145" y1="10" x2="145" y2="200" stroke="#e8efec" stroke-width="1"/>
+                  <line x1="283" y1="10" x2="283" y2="200" stroke="#e8efec" stroke-width="1" stroke-dasharray="4"/>
+                  <line x1="421" y1="10" x2="421" y2="200" stroke="#e8efec" stroke-width="1" stroke-dasharray="4"/>
+                  <line x1="559" y1="10" x2="559" y2="200" stroke="#e8efec" stroke-width="1" stroke-dasharray="4"/>
+                  <line x1="690" y1="10" x2="690" y2="200" stroke="#e8efec" stroke-width="1"/>
+                  <!-- Axis labels -->
+                  <text x="145" y="215" font-size="10" fill="#9ca3af" text-anchor="middle">0</text>
+                  <text x="283" y="215" font-size="10" fill="#9ca3af" text-anchor="middle">3</text>
+                  <text x="421" y="215" font-size="10" fill="#9ca3af" text-anchor="middle">6</text>
+                  <text x="559" y="215" font-size="10" fill="#9ca3af" text-anchor="middle">9</text>
+                  <text x="690" y="215" font-size="10" fill="#9ca3af" text-anchor="middle">12</text>
+                  <!-- Bars -->
+                  <text x="140" y="30" font-size="11" fill="#5A646E" text-anchor="end" font-weight="600">Snow Equipment</text>
+                  <rect x="145" y="19" width="72" height="16" rx="3" fill="#dc2626"/>
+                  <text x="222" y="31" font-size="10" fill="#dc2626" font-weight="700">1.6</text>
+
+                  <text x="140" y="55" font-size="11" fill="#5A646E" text-anchor="end" font-weight="600">Garden Furniture</text>
+                  <rect x="145" y="44" width="118" height="16" rx="3" fill="#dc2626"/>
+                  <text x="268" y="56" font-size="10" fill="#dc2626" font-weight="700">2.6</text>
+
+                  <text x="140" y="80" font-size="11" fill="#5A646E" text-anchor="end" font-weight="600">Irrigation & Pumps</text>
+                  <rect x="145" y="69" width="163" height="16" rx="3" fill="#d97706"/>
+                  <text x="313" y="81" font-size="10" fill="#d97706" font-weight="700">3.6</text>
+
+                  <text x="140" y="105" font-size="11" fill="#5A646E" text-anchor="end" font-weight="600">Soil & Fertilizers</text>
+                  <rect x="145" y="94" width="200" height="16" rx="3" fill="#d97706"/>
+                  <text x="350" y="106" font-size="10" fill="#d97706" font-weight="700">4.4</text>
+
+                  <text x="140" y="130" font-size="11" fill="#5A646E" text-anchor="end" font-weight="600">Lawn Mowers</text>
+                  <rect x="145" y="119" width="245" height="16" rx="3" fill="#d97706"/>
+                  <text x="395" y="131" font-size="10" fill="#d97706" font-weight="700">5.4</text>
+
+                  <text x="140" y="155" font-size="11" fill="#5A646E" text-anchor="end" font-weight="600">Trimmers & Chainsaws</text>
+                  <rect x="145" y="144" width="309" height="16" rx="3" fill="#16a34a"/>
+                  <text x="459" y="156" font-size="10" fill="#16a34a" font-weight="700">6.8</text>
+
+                  <text x="140" y="180" font-size="11" fill="#5A646E" text-anchor="end" font-weight="600">Tools</text>
+                  <rect x="145" y="169" width="354" height="16" rx="3" fill="#16a34a"/>
+                  <text x="504" y="181" font-size="10" fill="#16a34a" font-weight="700">7.8</text>
+
+                  <text x="140" y="205" font-size="11" fill="#5A646E" text-anchor="end" font-weight="600">Accessories</text>
+                  <rect x="145" y="194" width="490" height="16" rx="3" fill="#16a34a"/>
+                  <text x="640" y="206" font-size="10" fill="#16a34a" font-weight="700">10.8</text>
+                  <!-- Threshold line -->
+                  <line x1="283" y1="8" x2="283" y2="200" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="6 3"/>
+                  <text x="286" y="8" font-size="9" fill="#dc2626" font-weight="600">← SLOW threshold (3/mo)</text>
+                </svg>
+              </div>
+              <div class="chat-insight">
+                <strong>Bottom line:</strong> Snow Equipment (1.6/mo) and Garden Furniture (2.6/mo) are below the slow-mover threshold. Both are off-season right now — Snow Equipment is the primary concern given its palette-heavy SKU mix.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── Exchange 2 ─── -->
+        <div class="chat-exchange">
+          <div class="chat-user">
+            <div class="chat-user-bubble">Break down Snow Equipment — what's dragging it down?</div>
+          </div>
+          <div class="chat-ai">
+            <div class="chat-ai-avatar"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="#fff"/></svg></div>
+            <div class="chat-ai-body">
+              <p>Breaking down all <strong>10 Snow Equipment SKUs</strong> by turnover metrics. The problem concentrates in 4 large-volume items:</p>
+              <table class="chat-table">
+                <thead>
+                  <tr>
+                    <th>SKU</th>
+                    <th>Product</th>
+                    <th>Vol</th>
+                    <th class="num">Units</th>
+                    <th class="num">Turn/mo</th>
+                    <th class="num">Cover (d)</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>SN-0001</td><td>Snow Blower 56cm</td><td>Palette</td><td class="num">84</td><td class="num">0.4</td><td class="num">210</td><td><span class="tag tag-slow">Slow</span></td></tr>
+                  <tr><td>SN-0002</td><td>Snow Blower 76cm</td><td>Palette</td><td class="num">62</td><td class="num">0.6</td><td class="num">186</td><td><span class="tag tag-slow">Slow</span></td></tr>
+                  <tr><td>SN-0005</td><td>Salt Spreader 50L</td><td>Palette</td><td class="num">140</td><td class="num">1.2</td><td class="num">117</td><td><span class="tag tag-slow">Slow</span></td></tr>
+                  <tr><td>SN-0004</td><td>Salt Spreader 20L</td><td>Medium</td><td class="num">95</td><td class="num">1.8</td><td class="num">53</td><td><span class="tag tag-slow">Slow</span></td></tr>
+                  <tr><td>SN-0006</td><td>Snow Chains Set A</td><td>Medium</td><td class="num">48</td><td class="num">2.1</td><td class="num">23</td><td><span class="tag tag-slow">Slow</span></td></tr>
+                  <tr><td>SN-0008</td><td>Winter Cover Mower</td><td>Medium</td><td class="num">110</td><td class="num">3.2</td><td class="num">34</td><td><span class="tag tag-medium">Medium</span></td></tr>
+                  <tr><td>SN-0007</td><td>Snow Chains Set B</td><td>Small</td><td class="num">32</td><td class="num">3.5</td><td class="num">9</td><td><span class="tag tag-medium">Medium</span></td></tr>
+                  <tr><td>SN-0003</td><td>Snow Shovel Ergonomic</td><td>Small</td><td class="num">220</td><td class="num">4.1</td><td class="num">54</td><td><span class="tag tag-medium">Medium</span></td></tr>
+                  <tr><td>SN-0009</td><td>Anti-Freeze 5L</td><td>Small</td><td class="num">180</td><td class="num">6.8</td><td class="num">26</td><td><span class="tag tag-fast">Fast</span></td></tr>
+                  <tr><td>SN-0010</td><td>Ice Scraper Pro</td><td>Small</td><td class="num">300</td><td class="num">9.2</td><td class="num">33</td><td><span class="tag tag-fast">Fast</span></td></tr>
+                </tbody>
+              </table>
+              <div class="chat-insight">
+                <strong>Key finding:</strong> The 2 Snow Blowers + Salt Spreader 50L account for <strong>8.2 palette equivalents</strong> and have a combined turnover of 0.7/month. These are off-season palette blockers — classic candidates for relocation to external storage rather than liquidation, since they'll sell at full margin next winter.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── Exchange 3 ─── -->
+        <div class="chat-exchange">
+          <div class="chat-user">
+            <div class="chat-user-bubble">What would happen if we discount slow Snow Equipment by 30%?</div>
+          </div>
+          <div class="chat-ai">
+            <div class="chat-ai-avatar"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="#fff"/></svg></div>
+            <div class="chat-ai-body">
+              <p>Running a <strong>30% discount scenario</strong> on the 5 slow Snow Equipment SKUs using historical price elasticity data:</p>
+              <div class="chat-kpi-row">
+                <div class="chat-kpi">
+                  <div class="chat-kpi-val amber">+18%</div>
+                  <div class="chat-kpi-label">Volume Uplift</div>
+                </div>
+                <div class="chat-kpi">
+                  <div class="chat-kpi-val red">−€12,400</div>
+                  <div class="chat-kpi-label">Margin Destroyed</div>
+                </div>
+                <div class="chat-kpi">
+                  <div class="chat-kpi-val">1.2 PE</div>
+                  <div class="chat-kpi-label">Space Freed (60d)</div>
+                </div>
+              </div>
+              <div class="chat-chart-wrap">
+                <div class="chat-chart-title">Discount vs. Relocate — 60-Day Net Impact</div>
+                <svg viewBox="0 0 700 170" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Labels -->
+                  <text x="20" y="45" font-size="11" fill="#5A646E" font-weight="700">30% Discount</text>
+                  <text x="20" y="115" font-size="11" fill="#5A646E" font-weight="700">Relocate</text>
+                  <!-- Discount scenario bars -->
+                  <text x="140" y="30" font-size="9" fill="#9ca3af" font-weight="600">REVENUE</text>
+                  <rect x="140" y="35" width="180" height="14" rx="3" fill="#d97706"/>
+                  <text x="325" y="46" font-size="10" fill="#d97706" font-weight="700">€28,900</text>
+                  <text x="140" y="58" font-size="9" fill="#9ca3af" font-weight="600">MARGIN LOST</text>
+                  <rect x="140" y="63" width="100" height="14" rx="3" fill="#dc2626"/>
+                  <text x="245" y="74" font-size="10" fill="#dc2626" font-weight="700">−€12,400</text>
+                  <!-- Net -->
+                  <text x="400" y="46" font-size="10" fill="#5A646E" font-weight="600">Net: </text>
+                  <text x="430" y="46" font-size="11" fill="#d97706" font-weight="800">€16,500</text>
+                  <text x="400" y="74" font-size="10" fill="#5A646E" font-weight="600">Space: </text>
+                  <text x="445" y="74" font-size="11" fill="#d97706" font-weight="800">1.2 PE freed</text>
+                  <!-- Relocate scenario bars -->
+                  <text x="140" y="100" font-size="9" fill="#9ca3af" font-weight="600">NEXT-SEASON REVENUE (projected)</text>
+                  <rect x="140" y="105" width="320" height="14" rx="3" fill="#16a34a"/>
+                  <text x="465" y="116" font-size="10" fill="#16a34a" font-weight="700">€41,200</text>
+                  <text x="140" y="128" font-size="9" fill="#9ca3af" font-weight="600">RELOCATION COST</text>
+                  <rect x="140" y="133" width="28" height="14" rx="3" fill="#ea580c"/>
+                  <text x="173" y="144" font-size="10" fill="#ea580c" font-weight="700">−€3,400</text>
+                  <!-- Net -->
+                  <text x="400" y="116" font-size="10" fill="#5A646E" font-weight="600">Net: </text>
+                  <text x="430" y="116" font-size="11" fill="#16a34a" font-weight="800">€37,800</text>
+                  <text x="400" y="144" font-size="10" fill="#5A646E" font-weight="600">Space: </text>
+                  <text x="445" y="144" font-size="11" fill="#16a34a" font-weight="800">8.2 PE freed</text>
+                  <!-- Winner indicator -->
+                  <rect x="540" y="100" width="140" height="52" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+                  <text x="610" y="122" font-size="10" fill="#16a34a" font-weight="700" text-anchor="middle">RELOCATE WINS</text>
+                  <text x="610" y="140" font-size="16" fill="#16a34a" font-weight="900" text-anchor="middle">+€21,300</text>
+                </svg>
+              </div>
+              <div class="chat-insight">
+                <strong>Recommendation:</strong> Don't discount. Snow Equipment has <strong>low price elasticity</strong> (0.6) — a 30% price cut only lifts volume 18%, destroying €12.4k in margin. Relocating to external storage costs €3.4k but preserves €41.2k in next-season full-price revenue. Net advantage: <strong>€21,300 in favour of relocation.</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── Exchange 4 ─── -->
+        <div class="chat-exchange">
+          <div class="chat-user">
+            <div class="chat-user-bubble">Show me the turnover trend for the last 12 months across all categories</div>
+          </div>
+          <div class="chat-ai">
+            <div class="chat-ai-avatar"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="#fff"/></svg></div>
+            <div class="chat-ai-body">
+              <p>Here's the <strong>12-month turnover trend</strong> across all categories. Seasonal swings are clearly visible — garden categories peak Apr–Aug, while Snow Equipment inverts.</p>
+              <div class="chat-chart-wrap">
+                <div class="chat-chart-title">Monthly Turnover Rate by Category (Mar '24 – Feb '25)</div>
+                <svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Grid -->
+                  <line x1="50" y1="20" x2="50" y2="250" stroke="#e8efec" stroke-width="1"/>
+                  <line x1="50" y1="250" x2="700" y2="250" stroke="#e8efec" stroke-width="1"/>
+                  <line x1="50" y1="192" x2="700" y2="192" stroke="#f0f4f2" stroke-width="1" stroke-dasharray="4"/>
+                  <line x1="50" y1="134" x2="700" y2="134" stroke="#f0f4f2" stroke-width="1" stroke-dasharray="4"/>
+                  <line x1="50" y1="76" x2="700" y2="76" stroke="#f0f4f2" stroke-width="1" stroke-dasharray="4"/>
+                  <line x1="50" y1="20" x2="700" y2="20" stroke="#f0f4f2" stroke-width="1" stroke-dasharray="4"/>
+                  <!-- Y-axis labels -->
+                  <text x="45" y="254" font-size="10" fill="#9ca3af" text-anchor="end">0</text>
+                  <text x="45" y="196" font-size="10" fill="#9ca3af" text-anchor="end">4</text>
+                  <text x="45" y="138" font-size="10" fill="#9ca3af" text-anchor="end">8</text>
+                  <text x="45" y="80" font-size="10" fill="#9ca3af" text-anchor="end">12</text>
+                  <text x="45" y="24" font-size="10" fill="#9ca3af" text-anchor="end">16</text>
+                  <!-- X-axis labels (months) -->
+                  <text x="77" y="268" font-size="9" fill="#9ca3af" text-anchor="middle">Mar</text>
+                  <text x="136" y="268" font-size="9" fill="#9ca3af" text-anchor="middle">Apr</text>
+                  <text x="195" y="268" font-size="9" fill="#9ca3af" text-anchor="middle">May</text>
+                  <text x="254" y="268" font-size="9" fill="#9ca3af" text-anchor="middle">Jun</text>
+                  <text x="313" y="268" font-size="9" fill="#9ca3af" text-anchor="middle">Jul</text>
+                  <text x="372" y="268" font-size="9" fill="#9ca3af" text-anchor="middle">Aug</text>
+                  <text x="431" y="268" font-size="9" fill="#9ca3af" text-anchor="middle">Sep</text>
+                  <text x="490" y="268" font-size="9" fill="#9ca3af" text-anchor="middle">Oct</text>
+                  <text x="549" y="268" font-size="9" fill="#9ca3af" text-anchor="middle">Nov</text>
+                  <text x="608" y="268" font-size="9" fill="#9ca3af" text-anchor="middle">Dec</text>
+                  <text x="641" y="268" font-size="9" fill="#9ca3af" text-anchor="middle">Jan</text>
+                  <text x="700" y="268" font-size="9" fill="#9ca3af" text-anchor="middle">Feb</text>
+                  <!-- Season bands -->
+                  <rect x="136" y="20" width="295" height="230" fill="#fffbeb" opacity=".25"/>
+                  <text x="284" y="16" font-size="9" fill="#d97706" font-weight="600" text-anchor="middle">Peak Garden Season</text>
+                  <rect x="549" y="20" width="151" height="230" fill="#eff6ff" opacity=".25"/>
+                  <text x="624" y="16" font-size="9" fill="#2563eb" font-weight="600" text-anchor="middle">Winter Season</text>
+                  <!-- Lawn Mowers (green) -->
+                  <polyline points="77,221 136,120 195,76 254,55 313,62 372,76 431,134 490,192 549,221 608,230 641,236 700,240" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linejoin="round"/>
+                  <!-- Snow Equipment (blue) -->
+                  <polyline points="77,236 136,243 195,247 254,247 313,247 372,247 431,243 490,221 549,163 608,76 641,91 700,192" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+                  <!-- Accessories (gold) -->
+                  <polyline points="77,163 136,148 195,134 254,120 313,127 372,134 431,148 490,163 549,156 608,141 641,148 700,156" fill="none" stroke="#EBA52D" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 3"/>
+                  <!-- Tools (gray) -->
+                  <polyline points="77,148 136,134 195,127 254,120 313,127 372,134 431,141 490,148 549,156 608,163 641,163 700,163" fill="none" stroke="#5A646E" stroke-width="1.5" stroke-linejoin="round" opacity=".5"/>
+                  <!-- Legend -->
+                  <rect x="60" y="280" width="12" height="3" rx="1" fill="#16a34a"/>
+                  <text x="76" y="284" font-size="10" fill="#5A646E" font-weight="600">Lawn Mowers</text>
+                  <rect x="170" y="280" width="12" height="3" rx="1" fill="#2563eb"/>
+                  <text x="186" y="284" font-size="10" fill="#5A646E" font-weight="600">Snow Equipment</text>
+                  <rect x="300" y="280" width="12" height="3" rx="1" fill="#EBA52D"/>
+                  <text x="316" y="284" font-size="10" fill="#5A646E" font-weight="600">Accessories</text>
+                  <rect x="400" y="280" width="12" height="3" rx="1" fill="#5A646E" opacity=".5"/>
+                  <text x="416" y="284" font-size="10" fill="#5A646E" font-weight="600">Tools</text>
+                </svg>
+              </div>
+              <div class="chat-insight">
+                <strong>Pattern:</strong> Garden categories follow a clear bell curve peaking in May–Jun. Snow Equipment inverts with a Dec spike. Accessories maintain the flattest profile (true evergreen). The current Feb reading shows all garden categories near their annual low — turnover will naturally recover by April without intervention.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Fake input bar -->
+      <div class="chat-input-bar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="#29B5E8"/></svg>
+        <input type="text" placeholder="Ask about your inventory data..." disabled>
+        <div class="chat-send-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <p>Ask Your Data — <span>revolt.bi</span> — Powered by Snowflake Intelligence</p>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE 4: SETTINGS ==================== -->
+  <div id="page-settings" class="page">
+    <div class="page-header">
+      <h1>Settings</h1>
+      <p class="lead">Configure decision engine thresholds, currency, and data management.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;max-width:900px">
+      <!-- Currency -->
+      <div class="card" style="padding:1.25rem">
+        <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gray-light);margin-bottom:.75rem">Currency</div>
+        <div style="display:flex;gap:.35rem">
+          <button class="settings-btn active" onclick="setCurrency(this)">&euro; EUR</button>
+          <button class="settings-btn" onclick="setCurrency(this)">$ USD</button>
+          <button class="settings-btn" onclick="setCurrency(this)">K&#269; CZK</button>
+          <button class="settings-btn" onclick="setCurrency(this)">&pound; GBP</button>
+          <button class="settings-btn" onclick="setCurrency(this)">CHF</button>
+        </div>
+      </div>
+
+      <!-- Documentation -->
+      <div class="card" style="padding:1.25rem">
+        <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gray-light);margin-bottom:.75rem">Documentation</div>
+        <p style="font-size:.82rem;color:var(--gray);margin-bottom:.75rem">Decision engine logic, financial formulas, thresholds, and archetype definitions.</p>
+        <button class="settings-btn active" style="width:100%;padding:.6rem;font-size:.82rem" onclick="alert('Documentation opens in full product')">&#128196; Engine Documentation</button>
+      </div>
+    </div>
+
+    <!-- Threshold groups -->
+    <div class="section-label" style="margin-top:1.5rem"><span>Decision Engine Thresholds</span><div class="label-line"></div></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;max-width:900px">
+      <div class="card" style="padding:1rem">
+        <div style="font-size:.78rem;font-weight:700;color:var(--charcoal);margin-bottom:.6rem">Turnover Thresholds</div>
+        <div style="font-size:.78rem;color:var(--gray);line-height:1.8">
+          Fast turnover: <strong>&gt; 8 units/mo</strong><br>
+          Slow turnover: <strong>&lt; 3 units/mo</strong><br>
+          Fast cover: <strong>&lt; 45 days</strong><br>
+          Slow cover: <strong>&gt; 120 days</strong>
+        </div>
+      </div>
+      <div class="card" style="padding:1rem">
+        <div style="font-size:.78rem;font-weight:700;color:var(--charcoal);margin-bottom:.6rem">Volume Thresholds</div>
+        <div style="font-size:.78rem;color:var(--gray);line-height:1.8">
+          Palette: <strong>&ge; 2.0 PE</strong><br>
+          Medium: <strong>0.3 &ndash; 1.9 PE</strong><br>
+          Small: <strong>&lt; 0.3 PE</strong>
+        </div>
+      </div>
+      <div class="card" style="padding:1rem">
+        <div style="font-size:.78rem;font-weight:700;color:var(--charcoal);margin-bottom:.6rem">Financial Thresholds</div>
+        <div style="font-size:.78rem;color:var(--gray);line-height:1.8">
+          High margin: <strong>&gt; 35%</strong><br>
+          Low margin: <strong>&lt; 15%</strong><br>
+          Carrying cost: <strong>15 &euro;/PE/mo</strong><br>
+          Opportunity: <strong>120 &euro;/PE/mo</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Upload placeholder -->
+    <div class="section-label" style="margin-top:1.5rem"><span>Data Upload</span><div class="label-line"></div></div>
+    <div class="card" style="padding:1.25rem;max-width:900px">
+      <p style="font-size:.82rem;color:var(--gray);margin-bottom:.5rem">Upload your inventory data as CSV. The engine will classify each SKU and generate disposition recommendations.</p>
+      <div style="border:2px dashed var(--border);border-radius:12px;padding:2rem;text-align:center;color:var(--gray-light);font-size:.85rem">
+        <div style="font-size:1.5rem;margin-bottom:.5rem">&#128193;</div>
+        Drop your CSV file here or click to browse<br>
+        <span style="font-size:.75rem">Accepts .csv files up to 10MB</span>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <p>Settings — <span>revolt.bi</span></p>
+    </div>
+  </div>
+
+  <script>
+    // ============ DRIVER ACCORDION ============
+    function toggleDriver(el) {
+      const wasOpen = el.classList.contains('open');
+      // Close all siblings first
+      el.parentElement.querySelectorAll('.driver-item.open').forEach(d => d.classList.remove('open'));
+      // Toggle clicked one (if it was closed, open it)
+      if (!wasOpen) el.classList.add('open');
+    }
+
+    const PC = { P1: '#dc2626', P2: '#ea580c', P3: '#d97706', P4: '#2563eb', P5: '#16a34a' };
+    const PBG = { P1: '#fef2f2', P2: '#fff7ed', P3: '#fffbeb', P4: '#eff6ff', P5: '#f0fdf4' };
+    const PBORDER = { P1: '#fecaca', P2: '#fed7aa', P3: '#fde68a', P4: '#bfdbfe', P5: '#bbf7d0' };
+
+    const ACTIONS = {
+      SCRAP: { label: 'Scrap', tier: 'EXIT', tierLabel: 'Exit', directive: 'Write off, remove, zero recovery' },
+      EXPORT: { label: 'Export', tier: 'EXIT', tierLabel: 'Exit', directive: 'Sell to foreign wholesale at cost recovery' },
+      LIQUIDATE: { label: 'Liquidate', tier: 'ACCELERATE', tierLabel: 'Accelerate', directive: 'Aggressive 40\u201370% markdown + campaign \u2014 last chance before exit' },
+      DISCOUNT: { label: 'Discount', tier: 'ACCELERATE', tierLabel: 'Accelerate', directive: '15\u201340% traffic-driving price reduction' },
+      CAMPAIGN: { label: 'Campaign', tier: 'ACCELERATE', tierLabel: 'Accelerate', directive: 'Marketing-led push, preserve margin' },
+      BUNDLE: { label: 'Bundle', tier: 'ACCELERATE', tierLabel: 'Accelerate', directive: 'Attach to popular items, in-store conversion' },
+      RELOCATE: { label: 'Relocate', tier: 'PROTECT', tierLabel: 'Protect', directive: 'Move to external storage, sell next season at full margin' },
+      RETAIL: { label: 'Retail', tier: 'PROTECT', tierLabel: 'Protect', directive: 'Standard sell-through, no intervention' },
+      REORDER: { label: 'Reorder', tier: 'PROTECT', tierLabel: 'Protect', directive: 'Fast-moving high-margin stock running low \u2014 replenish before stockout' }
+    };
+    const TIER_CSS = { EXIT: 'exit', ACCELERATE: 'accelerate', PROTECT: 'protect' };
+    const ACTION_COLORS = { SCRAP: '#dc2626', EXPORT: '#b91c1c', LIQUIDATE: '#ea580c', DISCOUNT: '#d97706', CAMPAIGN: '#0284c7', BUNDLE: '#7c3aed', RELOCATE: '#2563eb', RETAIL: '#16a34a', REORDER: '#059669' };
+    const TIERS = [
+      { key: 'EXIT', label: 'Tier 1: EXIT', sub: 'Get it out of the system', css: 'exit', actions: ['SCRAP', 'EXPORT'] },
+      { key: 'ACCELERATE', label: 'Tier 2: ACCELERATE', sub: 'Speed up the sell-through', css: 'accelerate', actions: ['LIQUIDATE', 'DISCOUNT', 'CAMPAIGN', 'BUNDLE'] },
+      { key: 'PROTECT', label: 'Tier 3: PROTECT', sub: 'Don\'t touch it', css: 'protect', actions: ['RELOCATE', 'RETAIL', 'REORDER'] }
+    ];
+
+    // ============ ARCHETYPES (14 stock categories — single source of truth) ============
+    const ARCHETYPES = {
+      DEAD_BULK: {
+        id: 'DEAD_BULK', name: 'Dead Bulk',
+        priorities: ['P1'],
+        actions: ['SCRAP', 'LIQUIDATE', 'EXPORT'],
+        tier: 'EXIT',
+        recAction: 'Scrap immediately if no levers. Liquidate (40\u201370% off + campaign) if price-sensitive. Export if campaign-responsive only.',
+        reasoning: 'Maximum space consumption (palette), zero velocity, and end-of-life or failed season. These items destroy warehouse value every day they remain. The specific exit path depends on whether any acceleration lever exists.',
+        attrs: [{ label: 'Season', values: ['End-of-Life', 'In-Season (reclassified)'] }, { label: 'Volume', values: ['Palette'] }, { label: 'Turnover', values: ['Slow'] }, { label: 'Margin', values: ['Any'] }, { label: 'Levers', values: ['Determines exit path'] }]
+      },
+      DECLINING_SURPLUS: {
+        id: 'DECLINING_SURPLUS', name: 'Declining Surplus',
+        priorities: ['P2'],
+        actions: ['LIQUIDATE', 'EXPORT', 'SCRAP'],
+        tier: 'EXIT',
+        recAction: 'Liquidate at 40\u201370% markdown with campaign push. Export if no domestic lever. Scrap no-lever small items.',
+        reasoning: 'End-of-life stock with some movement or margin \u2014 not yet dead but deteriorating fast. Must act within 14 days before these graduate to dead bulk. Higher margin items get one more chance.',
+        attrs: [{ label: 'Season', values: ['End-of-Life'] }, { label: 'Volume', values: ['Palette', 'Medium'] }, { label: 'Turnover', values: ['Slow', 'Medium'] }, { label: 'Margin', values: ['Any'] }, { label: 'Levers', values: ['At least one, or force exit'] }]
+      },
+      EXPIRING_STOCK: {
+        id: 'EXPIRING_STOCK', name: 'Expiring Stock',
+        priorities: ['P2'],
+        actions: ['DISCOUNT', 'LIQUIDATE', 'BUNDLE'],
+        tier: 'ACCELERATE',
+        recAction: 'Discount 20\u201350% immediately. Bundle with fast sellers if margin allows. Liquidate below cost if under 30 days.',
+        reasoning: 'Product approaching expiration date. Every day reduces recoverable value. Unlike end-of-life items, these have demand \u2014 they just have a hard deadline.',
+        attrs: [{ label: 'Expiration', values: ['Expiring Soon (\u226460 days)'] }, { label: 'Season', values: ['Any'] }, { label: 'Volume', values: ['Any'] }, { label: 'Margin', values: ['Any (determines discount depth)'] }]
+      },
+      SEASONAL_HOLD: {
+        id: 'SEASONAL_HOLD', name: 'Seasonal Hold',
+        priorities: ['P5'],
+        actions: ['RELOCATE'],
+        tier: 'PROTECT',
+        recAction: 'Move to external storage immediately. Do NOT liquidate \u2014 sell next season at full margin.',
+        reasoning: 'Off-season recurring items where next season\'s full-margin revenue exceeds carrying cost. Must leave the warehouse to free space, but destroying future revenue to solve today\'s space problem is a strategic error.',
+        attrs: [{ label: 'Season', values: ['Off-Season', 'Evergreen (slow)'] }, { label: 'Volume', values: ['Palette', 'Medium'] }, { label: 'Hold Economics', values: ['Positive (recovery > carrying cost)'] }, { label: 'Margin', values: ['Any'] }]
+      },
+      PRICE_ELASTIC: {
+        id: 'PRICE_ELASTIC', name: 'Price-Elastic Movers',
+        priorities: ['P3'],
+        actions: ['DISCOUNT'],
+        tier: 'ACCELERATE',
+        recAction: 'Run 15\u201340% time-bound promotions. These are traffic drivers \u2014 discount pulls people in-store.',
+        reasoning: 'Items that respond to price reductions. The discount is an investment in foot traffic, not just a margin sacrifice. Customers come for the deal and buy other products too. Works across seasons when price sensitivity is high.',
+        attrs: [{ label: 'Price Sensitivity', values: ['High'] }, { label: 'Turnover', values: ['Slow', 'Medium', 'Fast (EOL bulk)'] }, { label: 'Volume', values: ['Any'] }, { label: 'Season', values: ['Any'] }]
+      },
+      CAMPAIGN_RESPONSIVE: {
+        id: 'CAMPAIGN_RESPONSIVE', name: 'Campaign-Responsive',
+        priorities: ['P3'],
+        actions: ['CAMPAIGN'],
+        tier: 'ACCELERATE',
+        recAction: 'Push through email, social, in-store displays. No discounting \u2014 preserve full margin.',
+        reasoning: 'Items that respond to marketing, not price. These customers need awareness and nudging, not a cheaper price. Preserves margin while accelerating sell-through.',
+        attrs: [{ label: 'Campaign', values: ['High'] }, { label: 'Price Sensitivity', values: ['Low'] }, { label: 'Turnover', values: ['Slow', 'Medium'] }, { label: 'Volume', values: ['Any'] }, { label: 'Season', values: ['Any'] }]
+      },
+      BUNDLE_CONVERTS: {
+        id: 'BUNDLE_CONVERTS', name: 'Bundle Converters',
+        priorities: ['P3'],
+        actions: ['BUNDLE'],
+        tier: 'ACCELERATE',
+        recAction: 'Attach to fast-selling products as value-adds. In-store conversion play \u2014 doesn\'t drive traffic.',
+        reasoning: 'Low-margin items that won\'t drive traffic on their own but convert when bundled with popular products. The customer doesn\'t come for these, but takes them home when packaged attractively.',
+        attrs: [{ label: 'Margin', values: ['Low'] }, { label: 'Turnover', values: ['Slow', 'Medium'] }, { label: 'Volume', values: ['Small', 'Medium'] }, { label: 'Season', values: ['Any'] }]
+      },
+      DISTRESSED_CLEARANCE: {
+        id: 'DISTRESSED_CLEARANCE', name: 'Distressed Clearance',
+        priorities: ['P1'],
+        actions: ['LIQUIDATE'],
+        tier: 'EXIT',
+        recAction: 'Aggressive 40\u201370% markdown + campaign blitz. 14\u201321 day window \u2014 last attempt before exit.',
+        reasoning: 'Last-chance items where moderate intervention failed. If it doesn\'t move at these prices with marketing support, it won\'t move at all. Final attempt before reclassification to exit tier.',
+        attrs: [{ label: 'Season', values: ['In-Season (slow)', 'Off-Season (neg. hold)', 'Evergreen (slow palette)'] }, { label: 'Volume', values: ['Medium', 'Palette'] }, { label: 'Margin', values: ['Low'] }, { label: 'Levers', values: ['At least one active'] }]
+      },
+      NO_LEVER_REDIRECT: {
+        id: 'NO_LEVER_REDIRECT', name: 'No-Lever Redirect',
+        priorities: ['P2'],
+        actions: ['EXPORT'],
+        tier: 'EXIT',
+        recAction: 'Sell to foreign wholesale at cost-recovery pricing. No domestic intervention will work.',
+        reasoning: 'Neither price-sensitive nor campaign-responsive \u2014 no domestic acceleration path exists. Export channels can absorb at cost recovery. Redirect internationally rather than occupying space.',
+        attrs: [{ label: 'Price Sensitivity', values: ['Low'] }, { label: 'Campaign', values: ['Low'] }, { label: 'Turnover', values: ['Slow', 'Medium'] }, { label: 'Season', values: ['Any'] }, { label: 'Margin', values: ['High (recovery justified)'] }]
+      },
+      OFFSEASON_EXIT: {
+        id: 'OFFSEASON_EXIT', name: 'Off-Season Trapped',
+        priorities: ['P2'],
+        actions: ['SCRAP', 'LIQUIDATE', 'BUNDLE'],
+        tier: 'EXIT',
+        recAction: 'Palette \u2192 Scrap. Medium \u2192 Liquidate at deep discount. Small \u2192 Bundle with fast-sellers.',
+        reasoning: 'Off-season items where carrying cost exceeds next-season recovery. Low margin makes the math worse. Decision escalates with volume \u2014 the bigger it is, the harder it exits.',
+        attrs: [{ label: 'Season', values: ['Off-Season'] }, { label: 'Hold Economics', values: ['Negative (carrying > recovery)'] }, { label: 'Margin', values: ['Low'] }, { label: 'Volume', values: ['Determines action path'] }]
+      },
+      MODERATE_OPTIMISE: {
+        id: 'MODERATE_OPTIMISE', name: 'Moderate Optimisers',
+        priorities: ['P4'],
+        actions: ['DISCOUNT', 'CAMPAIGN'],
+        tier: 'ACCELERATE',
+        recAction: 'Gentle 10\u201320% discount or light campaign push over 30\u201360 days. Don\'t over-invest.',
+        reasoning: 'Low-urgency items with at least one lever. Space impact is small \u2014 aggressive intervention isn\'t justified, but gentle optimisation improves throughput over a 30\u201360 day window.',
+        attrs: [{ label: 'Volume', values: ['Small', 'Medium'] }, { label: 'Turnover', values: ['Slow', 'Medium'] }, { label: 'Season', values: ['Evergreen', 'EOL (small)'] }, { label: 'Levers', values: ['At least one High'] }]
+      },
+      STANDARD_RETAIL: {
+        id: 'STANDARD_RETAIL', name: 'Standard Retail',
+        priorities: ['P5'],
+        actions: ['RETAIL'],
+        tier: 'PROTECT',
+        recAction: 'No intervention. Standard sell-through at full price. Monitor monthly for degradation.',
+        reasoning: 'Moving at acceptable pace through normal channels. Moderate margins, reasonable turnover, low space impact. Don\'t waste resources optimising what already works.',
+        attrs: [{ label: 'Turnover', values: ['Medium'] }, { label: 'Margin', values: ['High or mixed'] }, { label: 'Volume', values: ['Small', 'Medium'] }, { label: 'Season', values: ['Any'] }]
+      },
+      HEALTHY_PERFORMERS: {
+        id: 'HEALTHY_PERFORMERS', name: 'Healthy Performers',
+        priorities: ['P5'],
+        actions: ['RETAIL'],
+        tier: 'PROTECT',
+        recAction: 'Protect from blanket clearance. Leave alone \u2014 these items earn their keep.',
+        reasoning: 'Fast turnover, good margins, or correctly positioned seasonal stock. Discounting these would destroy margin for no reason. The warehouse crisis doesn\'t change the math on healthy inventory.',
+        attrs: [{ label: 'Turnover', values: ['Fast (any season)', 'Medium + High margin (Evergreen)'] }, { label: 'Volume', values: ['Any'] }, { label: 'Season', values: ['Any'] }]
+      },
+      SMALL_OFFSEASON_HOLD: {
+        id: 'SMALL_OFFSEASON_HOLD', name: 'Small Seasonal Shelf',
+        priorities: ['P5'],
+        actions: ['RETAIL'],
+        tier: 'PROTECT',
+        recAction: 'Leave on shelf. Holding cost is negligible \u2014 moving them costs more than keeping them.',
+        reasoning: 'Small-volume off-season items where holding cost is negligible. They take up virtually no space, so the cost of moving them exceeds the cost of keeping them.',
+        attrs: [{ label: 'Season', values: ['Off-Season'] }, { label: 'Volume', values: ['Small'] }, { label: 'Hold Economics', values: ['Positive'] }, { label: 'Turnover', values: ['Any'] }]
+      },
+      UNDERSTOCK: {
+        id: 'UNDERSTOCK', name: 'Understock',
+        priorities: ['P5'],
+        actions: ['REORDER'],
+        tier: 'PROTECT',
+        recAction: 'Trigger replenishment immediately. These SKUs are high-velocity, high-margin \u2014 every day understocked is lost revenue.',
+        reasoning: 'Fast-moving products with strong margins but dangerously low inventory relative to sell-through rate. Stockout risk is the primary threat \u2014 the opposite of overstock. Reorder before lost sales exceed any carrying cost savings.',
+        attrs: [{ label: 'Turnover', values: ['Fast'] }, { label: 'Margin', values: ['High'] }, { label: 'Inventory Level', values: ['Low (below reorder point)'] }, { label: 'Season', values: ['In-Season', 'Evergreen'] }, { label: 'Volume', values: ['Small (due to depletion)'] }]
+      }
+    };
+
+    const ARCHETYPE_ORDER = ['DEAD_BULK', 'DECLINING_SURPLUS', 'EXPIRING_STOCK', 'OFFSEASON_EXIT', 'NO_LEVER_REDIRECT', 'DISTRESSED_CLEARANCE', 'PRICE_ELASTIC', 'CAMPAIGN_RESPONSIVE', 'BUNDLE_CONVERTS', 'MODERATE_OPTIMISE', 'SEASONAL_HOLD', 'STANDARD_RETAIL', 'HEALTHY_PERFORMERS', 'SMALL_OFFSEASON_HOLD', 'UNDERSTOCK'];
+
+    const priDefs = {
+      P1: {
+        label: 'P1 \u2014 Immediate Removal', timeline: '0\u20137 days',
+        desc: 'Items destroying warehouse value. Every day they remain blocks new goods arrival and incurs more cost than any possible recovery.',
+        reasoning: 'Worst-case attributes: maximum space (palette), zero velocity (deadstock), no margin, limited or no acceleration levers. Season confirms no future demand. The math is clear \u2014 remove immediately.',
+        drivers: ['Palette volume', 'Deadstock', 'Low margin', 'No levers', 'End-of-Life or failed season']
+      },
+      P2: {
+        label: 'P2 \u2014 Urgent Clear', timeline: '7\u201314 days',
+        desc: 'High-value space blockers with partial recovery potential. Move to cheaper storage or liquidate before they become P1.',
+        reasoning: 'Two profiles: (1) Off-season recurring on palettes \u2014 worth protecting but must leave the warehouse. (2) End-of-life with some recovery lever \u2014 try liquidation before writing off.',
+        drivers: ['Off-season + Palette', 'EOL + High margin', 'EOL + Medium turn', 'Slow + Some lever']
+      },
+      P3: {
+        label: 'P3 \u2014 Accelerate', timeline: '14\u201330 days',
+        desc: 'The intervention zone. Items trending toward deadstock that need the right lever applied within 30 days.',
+        reasoning: 'Medium-turnover items in the danger zone. Which lever \u2014 price, campaign, or bundle? Sensitivity profile determines the tactic. At least one lever is available.',
+        drivers: ['Medium turnover', 'Mixed margins', 'At least one lever HIGH', 'Campaign-responsive', 'Price-elastic']
+      },
+      P4: {
+        label: 'P4 \u2014 Monitor & Optimise', timeline: '30\u201360 days',
+        desc: 'Low-urgency items with minimal space impact. Manageable through normal retail, but track to prevent degradation.',
+        reasoning: 'Small-volume items, reasonable margins, or evergreen products with slow movement. Low space impact \u2014 aggressive action isn\'t justified.',
+        drivers: ['Small volume', 'Evergreen slow-movers', 'In-season + High margin', 'Low space impact']
+      },
+      P5: {
+        label: 'P5 \u2014 Retain & Protect', timeline: 'Ongoing',
+        desc: 'These items earn their space. Fast movers, high-margin products, and correctly positioned seasonal stock.',
+        reasoning: 'Healthy inventory. Fast turnover, good margins, or small off-season items where holding cost is negligible. Protect from blanket clearance.',
+        drivers: ['Fast turnover', 'High margin + Evergreen', 'Small off-season', 'Active sellers']
+      }
+    };
+
+    const rationales = {
+      SCRAP: 'No recovery path exists. Space value exceeds any possible sale. Remove immediately to free space for new goods arrival.',
+      EXPORT: 'Domestic demand exhausted. Export channels can absorb at cost-recovery pricing. No domestic lever will change trajectory.',
+      LIQUIDATE: 'Both levers available \u2014 combine aggressive 40\u201370% pricing with marketing push. Last intervention before exit. 14\u201321 day window.',
+      DISCOUNT: 'Price-sensitive buyers respond to 15\u201340% reductions. Traffic driver \u2014 pulls people in-store. Set time-bound promotions.',
+      CAMPAIGN: 'Responds to marketing, not price. Push through campaigns, social, email \u2014 without discounting. Preserve margin.',
+      BUNDLE: 'Attach to popular products as value-adds. Doesn\'t drive traffic but converts in-store. Clears space while preserving margin on primary items.',
+      RELOCATE: 'Sells next season at full margin \u2014 do not liquidate. Move to cheaper external storage to free warehouse space. Protecting future revenue.',
+      RETAIL: 'Standard sell-through at full price. These items earn their keep. Monitor but don\'t intervene.',
+      REORDER: 'Fast-moving high-margin stock running critically low. Replenish before stockout causes lost revenue exceeding any carrying cost.'
+    };
+
+    // ============ ARCHETYPE MATCHING ============
+    function matchArchetype(s) {
+      const ml = s.margin === 'Low', bl = s.priceSens === 'Low' && s.campaign === 'Low', ph = s.priceSens === 'High', ch = s.campaign === 'High';
+      // Understock: Reorder action (fast + high margin + low inventory)
+      if (s.actionKey === 'REORDER') return 'UNDERSTOCK';
+      // Expiring Stock: items with expiration within 60 days
+      if (s.expDays && s.expDays <= 60) return 'EXPIRING_STOCK';
+      // Dead Bulk: EOL/reclassified + Palette + Slow
+      if ((s.season === 'End-of-Life' || (s.season === 'In-Season' && s.turnover === 'Slow' && s.volume === 'Palette')) && s.volume === 'Palette' && s.turnover === 'Slow') return 'DEAD_BULK';
+      // Seasonal Hold: Relocate actions
+      if (s.actionKey === 'RELOCATE') return 'SEASONAL_HOLD';
+      // Protect-tier Retail: split by attributes
+      if (s.actionKey === 'RETAIL') {
+        if (s.season === 'Off-Season' && s.volume === 'Small') return 'SMALL_OFFSEASON_HOLD';
+        if (s.turnover === 'Fast' || (s.turnover === 'Medium' && !ml)) return 'HEALTHY_PERFORMERS';
+        return 'STANDARD_RETAIL';
+      }
+      // Off-Season Trapped: Off-season negative hold + low margin
+      if (s.season === 'Off-Season' && ml && (s.actionKey === 'SCRAP' || s.actionKey === 'LIQUIDATE' || s.actionKey === 'BUNDLE') && s.priority !== 'P5') return 'OFFSEASON_EXIT';
+      // Declining Surplus: EOL + P2 + not dead bulk
+      if (s.season === 'End-of-Life' && s.priority === 'P2') return 'DECLINING_SURPLUS';
+      // No-Lever Redirect: Export
+      if (s.actionKey === 'EXPORT') return 'NO_LEVER_REDIRECT';
+      // Distressed Clearance: Liquidate at P3
+      if (s.actionKey === 'LIQUIDATE' && s.priority === 'P3') return 'DISTRESSED_CLEARANCE';
+      // Price-Elastic: Discount at P3
+      if (s.actionKey === 'DISCOUNT' && s.priority === 'P3') return 'PRICE_ELASTIC';
+      // Campaign-Responsive: Campaign at P3
+      if (s.actionKey === 'CAMPAIGN' && s.priority === 'P3') return 'CAMPAIGN_RESPONSIVE';
+      // Bundle Converters
+      if (s.actionKey === 'BUNDLE') return 'BUNDLE_CONVERTS';
+      // Moderate Optimisers: P4 + Discount/Campaign
+      if (s.priority === 'P4' && (s.actionKey === 'DISCOUNT' || s.actionKey === 'CAMPAIGN')) return 'MODERATE_OPTIMISE';
+      // Fallback
+      return 'MODERATE_OPTIMISE';
+    }
+
+    // ============ ACTION COSTS ============
+    const ACTION_COSTS_PE = { SCRAP: 25, EXPORT: 40, RELOCATE: 35 };
+    const ACTION_COSTS_SKU = { BUNDLE: 8 };
+
+    function computeBenefit(s) {
+      const costPerPE = ACTION_COSTS_PE[s.actionKey] || 0;
+      const costPerSKU = ACTION_COSTS_SKU[s.actionKey] || 0;
+      const actionCost = costPerPE * s.paletteEquiv + costPerSKU;
+      const oppGain = s.tier === 'EXIT' ? s.paletteEquiv * 120 * 3 : s.tier === 'ACCELERATE' ? s.paletteEquiv * 120 * 1.5 : 0;
+      const recovery = s.actionKey === 'SCRAP' ? 0 : s.actionKey === 'EXPORT' ? s.totalValue * 0.3 : s.actionKey === 'LIQUIDATE' ? s.totalValue * 0.4 : s.actionKey === 'DISCOUNT' ? s.totalValue * 0.7 : s.totalValue * 0.95;
+      const baseline = s.totalValue * (s.turnover === 'Fast' ? 0.85 : s.turnover === 'Medium' ? 0.5 : 0.15);
+      return Math.round((recovery - baseline) + oppGain - actionCost);
+    }
+
+    // ============ MOCK DATA ============
+    const cats = [
+      { name: 'Lawn Mowers', px: 'LM', pr: ['Petrol Mower 46cm', 'Petrol Mower 51cm', 'Electric Mower 38cm', 'Electric Mower 42cm', 'Robot Mower S', 'Robot Mower L', 'Ride-on Mower 76cm', 'Ride-on Mower 92cm', 'Cylinder Mower 30cm', 'Mulch Mower 46cm'] },
+      { name: 'Trimmers & Chainsaws', px: 'TC', pr: ['String Trimmer 25cc', 'String Trimmer 35cc', 'Hedge Trimmer Electric', 'Hedge Trimmer Petrol', 'Chainsaw 14"', 'Chainsaw 18"', 'Pole Pruner', 'Brush Cutter 43cc', 'Leaf Blower Petrol', 'Leaf Blower Electric'] },
+      { name: 'Garden Furniture', px: 'GF', pr: ['Rattan Set 4pc', 'Rattan Set 6pc', 'Wooden Bench 120cm', 'Wooden Table Set', 'Parasol 3m', 'Parasol 3.5m Cantilever', 'Sun Lounger Pair', 'Garden Swing Seat', 'Storage Box 450L', 'Gazebo 3x3m'] },
+      { name: 'Irrigation & Pumps', px: 'IP', pr: ['Sprinkler Oscillating', 'Sprinkler Pop-Up Kit', 'Garden Hose 30m', 'Garden Hose 50m', 'Pressure Washer 130bar', 'Pressure Washer 180bar', 'Submersible Pump', 'Surface Pump', 'Drip Irrigation Kit', 'Water Timer Digital'] },
+      { name: 'Snow Equipment', px: 'SN', pr: ['Snow Blower 56cm', 'Snow Blower 76cm', 'Snow Shovel Ergonomic', 'Salt Spreader 20L', 'Salt Spreader 50L', 'Snow Chains Set A', 'Snow Chains Set B', 'Winter Cover Mower', 'Anti-Freeze 5L', 'Ice Scraper Pro'] },
+      { name: 'Accessories', px: 'AC', pr: ['Mower Blade Universal', 'Mower Blade 46cm', 'Trimmer Line 2.4mm', 'Trimmer Line 3.0mm', 'Chain Oil 1L', 'Chain Oil 5L', '2-Stroke Mix 1L', 'Air Filter Kit', 'Spark Plug Set', 'Sharpening Kit'] },
+      { name: 'Soil & Fertilizers', px: 'SF', pr: ['Lawn Fertilizer 10kg', 'Lawn Fertilizer 25kg', 'Compost 50L', 'Compost 100L', 'Topsoil 40L', 'Peat-Free Mix 50L', 'Grass Seed 1kg', 'Grass Seed 5kg', 'Weed Killer 1L', 'Moss Killer 5L'] },
+      { name: 'Tools', px: 'TL', pr: ['Wheelbarrow 100L', 'Wheelbarrow 150L', 'Spade Stainless', 'Fork Stainless', 'Rake Adjustable', 'Hoe Dutch', 'Secateurs Pro', 'Loppers Bypass 65cm', 'Garden Kneeler', 'Tool Set 5pc'] }
+    ];
+    const R = (a, w) => { if (!w) return a[Math.floor(Math.random() * a.length)]; const t = w.reduce((x, y) => x + y, 0); let r = Math.random() * t, c = 0; for (let i = 0; i < a.length; i++) { c += w[i]; if (r < c) return a[i]; } return a[a.length - 1]; };
+
+    function genSKUs() {
+      const skus = []; let id = 1;
+      const sw = { 'Lawn Mowers': [.15, .35, .25, .25], 'Trimmers & Chainsaws': [.15, .3, .25, .3], 'Garden Furniture': [.2, .3, .2, .3], 'Irrigation & Pumps': [.1, .25, .25, .4], 'Snow Equipment': [.1, .05, .7, .15], 'Accessories': [.1, .15, .1, .65], 'Soil & Fertilizers': [.15, .35, .2, .3], 'Tools': [.1, .15, .15, .6] };
+      const sp = ['End-of-Life', 'In-Season', 'Off-Season', 'Evergreen'];
+      cats.forEach(cat => {
+        const n = cat.name === 'Lawn Mowers' || cat.name === 'Garden Furniture' ? 30 : cat.name === 'Snow Equipment' ? 20 : 25;
+        for (let i = 0; i < n && skus.length < 200; i++) {
+          const p = cat.pr[i % cat.pr.length], v = i >= cat.pr.length ? ` v${Math.floor(i / cat.pr.length) + 1}` : '';
+          const season = R(sp, sw[cat.name]);
+          let turnover = R(['Fast', 'Medium', 'Slow'], [.2, .35, .45]), volume = R(['Small', 'Medium', 'Palette'], [.3, .3, .4]);
+          const margin = R(['Low', 'High'], season === 'End-of-Life' ? [.65, .35] : [.4, .6]);
+          const priceSens = R(['Low', 'High'], [.45, .55]), campaign = R(['Low', 'High'], [.5, .5]);
+          if (cat.name === 'Snow Equipment' && season === 'Off-Season') turnover = R(['Fast', 'Medium', 'Slow'], [.05, .3, .65]);
+          if (cat.name === 'Accessories') volume = R(['Small', 'Medium', 'Palette'], [.55, .3, .15]);
+          if (cat.name === 'Garden Furniture') volume = R(['Small', 'Medium', 'Palette'], [.1, .25, .65]);
+          const uc = cat.name === 'Lawn Mowers' ? 150 + Math.random() * 800 : cat.name === 'Trimmers & Chainsaws' ? 80 + Math.random() * 400 : cat.name === 'Garden Furniture' ? 60 + Math.random() * 600 : cat.name === 'Irrigation & Pumps' ? 20 + Math.random() * 300 : cat.name === 'Snow Equipment' ? 40 + Math.random() * 500 : cat.name === 'Accessories' ? 3 + Math.random() * 30 : cat.name === 'Soil & Fertilizers' ? 5 + Math.random() * 40 : 15 + Math.random() * 100;
+          const units = volume === 'Palette' ? 5 + Math.floor(Math.random() * 40) : volume === 'Medium' ? 10 + Math.floor(Math.random() * 60) : 30 + Math.floor(Math.random() * 200);
+          const pe = volume === 'Palette' ? units * (.8 + Math.random() * .4) : volume === 'Medium' ? units * (.1 + Math.random() * .15) : units * (.01 + Math.random() * .03);
+          const location = R(['Hlavní sklad', 'Sklad B', 'Venkovní', 'External'], [.5, .25, .15, .1]);
+          const expDays = Math.random() < 0.7 ? null : 15 + Math.floor(Math.random() * 350);
+          const leadTimeDays = 3 + Math.floor(Math.random() * 87);
+          const daysCover = turnover === 'Fast' ? 15 + Math.floor(Math.random() * 45) : turnover === 'Medium' ? 45 + Math.floor(Math.random() * 105) : 120 + Math.floor(Math.random() * 280);
+          skus.push({ sku: `${cat.px}-${String(id).padStart(4, '0')}`, product: p + v, category: cat.name, season, volume, turnover, margin, priceSens, campaign, unitCost: Math.round(uc), units, totalValue: Math.round(uc * units), paletteEquiv: Math.round(pe * 10) / 10, location, expDays, leadTimeDays, daysCover });
+          id++;
+        }
+      });
+      return skus;
+    }
+
+    // ============ CLASSIFY ============
+    function classify(s) {
+      let priority, actionKey, timeline;
+      const ml = s.margin === 'Low', bl = s.priceSens === 'Low' && s.campaign === 'Low', ph = s.priceSens === 'High', ch = s.campaign === 'High', al = ph || ch;
+      // Understock detection: fast turnover + high margin + small volume (depleted) + active season
+      if (s.turnover === 'Fast' && !ml && s.volume === 'Small' && (s.season === 'In-Season' || s.season === 'Evergreen') && s.units < 50) {
+        const act = ACTIONS['REORDER'];
+        const risk = 'Low Risk';
+        return { priority: 'P5', actionKey: 'REORDER', action: act.label, tier: act.tier, tierLabel: act.tierLabel, timeline: 'Reorder now', risk, reclassified: false };
+      }
+      if (s.season === 'End-of-Life') {
+        if (s.volume === 'Palette') {
+          if (s.turnover === 'Slow') { if (ml) { if (bl) { priority = 'P1'; actionKey = 'SCRAP'; timeline = '0-7d'; } else if (ph && !ch) { priority = 'P1'; actionKey = 'LIQUIDATE'; timeline = '0-7d'; } else if (!ph && ch) { priority = 'P1'; actionKey = 'EXPORT'; timeline = '0-7d'; } else { priority = 'P2'; actionKey = 'LIQUIDATE'; timeline = '7-14d'; } } else { if (bl) { priority = 'P2'; actionKey = 'EXPORT'; timeline = '7-14d'; } else if (ph) { priority = 'P2'; actionKey = 'LIQUIDATE'; timeline = '7-14d'; } else { priority = 'P2'; actionKey = 'BUNDLE'; timeline = '7-14d'; } } }
+          else if (s.turnover === 'Medium') { if (ml) { if (bl) { priority = 'P2'; actionKey = 'EXPORT'; timeline = '7-14d'; } else if (ph) { priority = 'P2'; actionKey = 'LIQUIDATE'; timeline = '7-14d'; } else { priority = 'P3'; actionKey = 'CAMPAIGN'; timeline = '14-30d'; } } else { if (bl) { priority = 'P3'; actionKey = 'RETAIL'; timeline = '14-30d'; } else if (ph) { priority = 'P3'; actionKey = 'DISCOUNT'; timeline = '14-30d'; } else { priority = 'P3'; actionKey = 'CAMPAIGN'; timeline = '14-30d'; } } }
+          else { priority = 'P3'; actionKey = 'DISCOUNT'; timeline = '14-30d'; }
+        } else if (s.volume === 'Medium') {
+          if (s.turnover === 'Slow') { if (ml) { if (bl) { priority = 'P2'; actionKey = 'SCRAP'; timeline = '7-14d'; } else { priority = 'P2'; actionKey = 'LIQUIDATE'; timeline = '7-14d'; } } else { if (bl) { priority = 'P3'; actionKey = 'EXPORT'; timeline = '14-30d'; } else { priority = 'P3'; actionKey = 'DISCOUNT'; timeline = '14-30d'; } } }
+          else if (s.turnover === 'Medium') { if (ml) { priority = 'P3'; actionKey = 'BUNDLE'; timeline = '14-30d'; } else { priority = 'P4'; actionKey = 'RETAIL'; timeline = '30-60d'; } }
+          else { priority = 'P5'; actionKey = 'RETAIL'; timeline = 'Ongoing'; }
+        } else {
+          if (s.turnover === 'Slow') { if (ml) { priority = 'P3'; actionKey = 'BUNDLE'; timeline = '14-30d'; } else { priority = 'P4'; actionKey = 'DISCOUNT'; timeline = '30-60d'; } }
+          else if (s.turnover === 'Medium') { priority = 'P4'; actionKey = 'RETAIL'; timeline = '30-60d'; }
+          else { priority = 'P5'; actionKey = 'RETAIL'; timeline = 'Ongoing'; }
+        }
+      } else if (s.season === 'In-Season') {
+        if (s.turnover === 'Fast') { priority = 'P5'; actionKey = 'RETAIL'; timeline = 'Ongoing'; }
+        else if (s.turnover === 'Medium') { if (ph) { priority = 'P3'; actionKey = 'DISCOUNT'; timeline = '14-30d'; } else if (ch) { priority = 'P3'; actionKey = 'CAMPAIGN'; timeline = '14-30d'; } else if (!ml) { priority = 'P4'; actionKey = 'RETAIL'; timeline = '30-60d'; } else { priority = 'P3'; actionKey = 'BUNDLE'; timeline = '14-30d'; } }
+        else { if (s.volume === 'Palette') { const eol = { ...s, season: 'End-of-Life' }; const r = classify(eol); return { ...r, reclassified: true }; } if (s.volume === 'Medium') { if (al) { priority = 'P3'; actionKey = 'LIQUIDATE'; timeline = '14-30d'; } else { priority = 'P3'; actionKey = 'EXPORT'; timeline = '14-30d'; } } else { priority = 'P4'; actionKey = 'BUNDLE'; timeline = '30-60d'; } }
+      } else if (s.season === 'Off-Season') {
+        const carry = s.paletteEquiv * (+document.getElementById('th-carry')?.value || 15); const months = +document.getElementById('th-months')?.value || 6;
+        const holdCost = carry * months; const mr = ml ? 0.12 : 0.3, st = s.turnover === 'Fast' ? 0.85 : s.turnover === 'Medium' ? 0.55 : 0.25;
+        const recovery = s.unitCost * s.units * mr * st;
+        if (recovery > holdCost) { if (s.volume === 'Palette') { priority = 'P2'; actionKey = 'RELOCATE'; timeline = '7-14d'; } else if (s.volume === 'Medium') { priority = 'P3'; actionKey = 'RELOCATE'; timeline = '14-30d'; } else { priority = 'P5'; actionKey = 'RETAIL'; timeline = 'Ongoing'; } }
+        else { if (!ml) { if (ph) { priority = 'P3'; actionKey = 'DISCOUNT'; timeline = '14-30d'; } else if (ch) { priority = 'P3'; actionKey = 'CAMPAIGN'; timeline = '14-30d'; } else { priority = 'P3'; actionKey = 'EXPORT'; timeline = '14-30d'; } } else { if (s.volume === 'Palette') { priority = 'P2'; actionKey = 'SCRAP'; timeline = '7-14d'; } else if (s.volume === 'Medium') { priority = 'P3'; actionKey = 'LIQUIDATE'; timeline = '14-30d'; } else { priority = 'P4'; actionKey = 'BUNDLE'; timeline = '30-60d'; } } }
+      } else {
+        if (s.turnover === 'Fast') { priority = 'P5'; actionKey = 'RETAIL'; timeline = 'Ongoing'; }
+        else if (s.turnover === 'Medium') { if (!ml) { priority = 'P5'; actionKey = 'RETAIL'; timeline = 'Ongoing'; } else if (ph) { priority = 'P4'; actionKey = 'DISCOUNT'; timeline = '30-60d'; } else if (ch) { priority = 'P4'; actionKey = 'CAMPAIGN'; timeline = '30-60d'; } else { priority = 'P4'; actionKey = 'RETAIL'; timeline = '30-60d'; } }
+        else { if (s.volume === 'Palette') { if (!ml && ph) { priority = 'P3'; actionKey = 'DISCOUNT'; timeline = '14-30d'; } else if (!ml && ch) { priority = 'P3'; actionKey = 'CAMPAIGN'; timeline = '14-30d'; } else if (!ml) { priority = 'P3'; actionKey = 'RELOCATE'; timeline = '14-30d'; } else if (ph) { priority = 'P3'; actionKey = 'LIQUIDATE'; timeline = '14-30d'; } else if (ch) { priority = 'P3'; actionKey = 'CAMPAIGN'; timeline = '14-30d'; } else { priority = 'P2'; actionKey = 'EXPORT'; timeline = '7-14d'; } } else if (s.volume === 'Medium') { if (!ml) { priority = 'P4'; actionKey = 'DISCOUNT'; timeline = '30-60d'; } else { priority = 'P3'; actionKey = 'BUNDLE'; timeline = '14-30d'; } } else { if (!ml) { priority = 'P4'; actionKey = 'RETAIL'; timeline = '30-60d'; } else { priority = 'P4'; actionKey = 'BUNDLE'; timeline = '30-60d'; } } }
+      }
+      const mc = s.paletteEquiv * 15, mr2 = ml ? .12 : .3, sr = s.turnover === 'Fast' ? .85 : s.turnover === 'Medium' ? .5 : .15;
+      const rec3 = s.unitCost * s.units * mr2 * sr, cost3 = mc * 3;
+      const risk = cost3 > rec3 * 1.5 ? 'High Risk' : cost3 > rec3 * .8 ? 'Medium Risk' : 'Low Risk';
+      const act = ACTIONS[actionKey];
+      // Enforce tier-to-priority mapping: EXIT→P1/P2, ACCELERATE→P3/P4, PROTECT→P5
+      const po = { P1: 1, P2: 2, P3: 3, P4: 4, P5: 5 };
+      const pn = po[priority] || 3;
+      if (act.tier === 'EXIT') { priority = pn <= 1 ? 'P1' : 'P2'; timeline = priority === 'P1' ? '0-7d' : '7-14d'; }
+      else if (act.tier === 'ACCELERATE') { priority = pn <= 3 ? 'P3' : 'P4'; timeline = priority === 'P3' ? '14-30d' : '30-60d'; }
+      else { priority = 'P5'; timeline = 'Ongoing'; }
+      return { priority, actionKey, action: act.label, tier: act.tier, tierLabel: act.tierLabel, timeline, risk, reclassified: false };
+    }
+
+    const allSKUs = genSKUs();
+    allSKUs.forEach(s => {
+      Object.assign(s, classify(s));
+      s.archetype = matchArchetype(s);
+      s.benefit = computeBenefit(s);
+      // Archetype-level priority override (DISTRESSED_CLEARANCE is EXIT/P1 despite LIQUIDATE being ACCELERATE action)
+      const archPri = ARCHETYPES[s.archetype];
+      if (archPri && archPri.priorities[0] !== s.priority) {
+        s.priority = archPri.priorities[0];
+        s.tier = archPri.tier;
+        s.tierLabel = archPri.tier === 'EXIT' ? 'Exit' : archPri.tier === 'ACCELERATE' ? 'Accelerate' : 'Protect';
+        s.timeline = s.priority === 'P1' ? '0-7d' : s.priority === 'P2' ? '7-14d' : s.priority === 'P3' ? '14-30d' : s.priority === 'P4' ? '30-60d' : 'Ongoing';
+      }
+    });
+    let filtered = [...allSKUs];
+
+    // ============ SUMMARY ============
+    function buildSummary(d) {
+      const tv = d.reduce((a, s) => a + s.totalValue, 0), tp = d.reduce((a, s) => a + s.paletteEquiv, 0);
+      const uv = d.filter(s => s.priority === 'P1' || s.priority === 'P2').reduce((a, s) => a + s.totalValue, 0);
+      const hr = d.filter(s => s.risk === 'High Risk').length;
+      const totalBenefit = d.reduce((a, s) => a + (s.benefit || 0), 0);
+      document.getElementById('summary-bar').innerHTML = `
+    <div class="summary-kpi"><div class="kpi-label">Total SKUs</div><div class="kpi-value">${d.length}</div><div class="kpi-sub">${[...new Set(d.map(s => s.category))].length} categories</div></div>
+    <div class="summary-kpi"><div class="kpi-label">Inventory Value</div><div class="kpi-value">\u20AC${(tv / 1000).toFixed(0)}k</div><div class="kpi-sub">${Math.round(tp)} palette equivalents</div></div>
+    <div class="summary-kpi"><div class="kpi-label">Urgent (P1+P2)</div><div class="kpi-value" style="color:var(--p1)">\u20AC${(uv / 1000).toFixed(0)}k</div><div class="kpi-sub">${d.filter(s => s.priority === 'P1' || s.priority === 'P2').length} SKUs within 14 days</div></div>
+    <div class="summary-kpi"><div class="kpi-label">High Risk</div><div class="kpi-value" style="color:#7c3aed">${hr}</div><div class="kpi-sub">Carrying cost exceeds recovery</div></div>
+    <div class="summary-kpi"><div class="kpi-label">Est. Benefit</div><div class="kpi-value" style="color:var(--protect-color)">\u20AC${(totalBenefit/1000).toFixed(0)}k</div><div class="kpi-sub">Net financial impact</div></div>`;
+    }
+
+    // ============ PRIORITY CARDS — expand inline, hide siblings ============
+    let expandedPri = null;
+    function buildPriCards(d) {
+      const container = document.getElementById('pri-cards');
+      container.innerHTML = ['P1', 'P2', 'P3', 'P4', 'P5'].map(p => {
+        const def = priDefs[p], items = d.filter(s => s.priority === p);
+        const val = items.reduce((a, s) => a + s.totalValue, 0), space = Math.round(items.reduce((a, s) => a + s.paletteEquiv, 0)), hr = items.filter(s => s.risk === 'High Risk').length;
+        const isExpanded = expandedPri === p;
+        return `<div class="pri-card${isExpanded ? ' active' : ''}" onclick="toggleExpand('${p}')" id="pc-${p}" style="${isExpanded ? '' : ''}${(!isExpanded && expandedPri) ? 'display:none' : ''}">
+      <div class="pri-card-bar" style="background:${PC[p]}"></div>
+      <div class="pri-card-body">
+        <div class="pri-card-top">
+          <span class="pri-card-badge" style="background:${PBG[p]};color:${PC[p]};border:1px solid ${PBORDER[p]}">${p}</span>
+          <span class="pri-card-timeline">${def.timeline}</span>
+        </div>
+        <div class="pri-card-action">${def.label.replace(p + ' \u2014 ', '')}</div>
+        <div class="pri-card-desc">${def.desc}</div>
+        <div class="pri-card-metrics">
+          <div class="pri-metric"><div class="pri-metric-val" style="color:${PC[p]}">${items.length}</div><div class="pri-metric-label">SKUs</div></div>
+          <div class="pri-metric"><div class="pri-metric-val" style="color:${PC[p]}">\u20AC${val >= 1000 ? (val / 1000).toFixed(0) + 'k' : val.toLocaleString()}</div><div class="pri-metric-label">Value</div></div>
+          <div class="pri-metric"><div class="pri-metric-val" style="color:${PC[p]}">${space}</div><div class="pri-metric-label">Palettes</div></div>
+          <div class="pri-metric"><div class="pri-metric-val" style="color:${PC[p]}">${hr}</div><div class="pri-metric-label">High Risk</div></div>
+        </div>
+        <div class="pri-card-expand-hint">${isExpanded ? '\u2715 Close' : '\u25BC Profiles'}</div>
+      </div>
+      <div class="pri-card-detail" id="detail-${p}"></div>
+    </div>`;
+      }).join('');
+      // If a card was expanded, populate its detail
+      if (expandedPri) populateDetail(expandedPri);
+    }
+
+    function populateDetail(p) {
+      const detail = document.getElementById('detail-' + p);
+      if (!detail) return;
+      const def = priDefs[p];
+      const items = filtered.filter(s => s.priority === p);
+      const archMap = {};
+      items.forEach(s => {
+        if (!archMap[s.archetype]) archMap[s.archetype] = { count: 0, value: 0, space: 0 };
+        archMap[s.archetype].count++;
+        archMap[s.archetype].value += s.totalValue;
+        archMap[s.archetype].space += s.paletteEquiv;
+      });
+      const archKeys = ARCHETYPE_ORDER.filter(k => archMap[k]);
+      detail.innerHTML = `
+    <div class="pri-detail-reasoning">
+      <div class="reason-label">Why these items land here</div>
+      <div class="reason-text">${def.reasoning}</div>
+    </div>
+    <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gray-light);margin-bottom:.75rem;">Stock Profiles in ${p} (${archKeys.length})</div>
+    <div class="archetype-grid">
+      ${archKeys.map(ak => {
+        const arch = ARCHETYPES[ak], stats = archMap[ak];
+        const tc = TIER_CSS[arch.tier] || 'accelerate';
+        const tierColor = arch.tier === 'EXIT' ? 'var(--exit-color)' : arch.tier === 'ACCELERATE' ? 'var(--accel-color)' : 'var(--protect-color)';
+        const tierBg = arch.tier === 'EXIT' ? 'var(--exit-bg)' : arch.tier === 'ACCELERATE' ? 'var(--accel-bg)' : 'var(--protect-bg)';
+        return `<div class="archetype-chip" onclick="event.stopPropagation()">
+          <div class="archetype-chip-top">
+            <span class="archetype-chip-name">${arch.name}</span>
+            <span class="archetype-chip-action badge b-${tc}">${arch.tier === 'EXIT' ? 'Exit' : arch.tier === 'ACCELERATE' ? 'Accelerate' : 'Protect'}</span>
+            ${arch.priorities.map(pp => `<span class="badge b-${pp.toLowerCase()}" style="font-size:.65rem;padding:.15rem .4rem">${pp}</span>`).join('')}
+          </div>
+          <div class="archetype-chip-reason">${arch.reasoning.split('.').slice(0, 2).join('.')}.</div>
+          <div class="archetype-chip-attrs">
+            ${arch.attrs.map(a => `<span class="attr-pill">${a.label}: ${a.values[0]}${a.values.length > 1 ? ' +' : ''}</span>`).join('')}
+          </div>
+          <div style="display:flex;gap:1.2rem;margin-top:.5rem;padding-top:.5rem;border-top:1px solid #D2E1DC;">
+            <div><span style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-light)">SKUs</span><div style="font-size:.95rem;font-weight:800;color:${PC[p]}">${stats.count}</div></div>
+            <div><span style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-light)">Value</span><div style="font-size:.95rem;font-weight:800;color:${PC[p]}">\u20AC${stats.value >= 1000 ? (stats.value / 1000).toFixed(0) + 'k' : Math.round(stats.value)}</div></div>
+            <div><span style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-light)">Space</span><div style="font-size:.95rem;font-weight:800;color:${PC[p]}">${Math.round(stats.space)} PE</div></div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+    }
+
+    function toggleExpand(p) {
+      if (expandedPri === p) {
+        // Collapse: show all cards, clear detail
+        expandedPri = null;
+        document.querySelectorAll('.pri-card').forEach(c => { c.classList.remove('active'); c.style.display = ''; });
+        document.querySelectorAll('.pri-card-detail').forEach(el => el.innerHTML = '');
+        document.querySelectorAll('.pri-card-expand-hint').forEach(h => h.textContent = '\u25BC Profiles');
+        return;
+      }
+      expandedPri = p;
+      // Hide all other cards, expand the clicked one
+      ['P1', 'P2', 'P3', 'P4', 'P5'].forEach(pp => {
+        const c = document.getElementById('pc-' + pp);
+        if (!c) return;
+        if (pp === p) { c.style.display = ''; c.classList.add('active'); c.querySelector('.pri-card-expand-hint').textContent = '\u2715 Close'; }
+        else { c.style.display = 'none'; c.classList.remove('active'); c.querySelector('.pri-card-detail').innerHTML = ''; }
+      });
+      populateDetail(p);
+      // Scroll to top of card
+      setTimeout(() => document.getElementById('pc-' + p).scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+    }
+
+    // ============ TIER WATERFALL ============
+    function buildTierWaterfall(d) {
+      const peByAction = {}, skusByAction = {}, valByAction = {}, costByAction = {}, benefitByAction = {};
+      d.forEach(s => {
+        peByAction[s.actionKey] = (peByAction[s.actionKey] || 0) + s.paletteEquiv;
+        skusByAction[s.actionKey] = (skusByAction[s.actionKey] || 0) + 1;
+        valByAction[s.actionKey] = (valByAction[s.actionKey] || 0) + s.totalValue;
+        const costPE = ACTION_COSTS_PE[s.actionKey] || 0;
+        const costSKU = ACTION_COSTS_SKU[s.actionKey] || 0;
+        const aCost = costPE * s.paletteEquiv + costSKU;
+        costByAction[s.actionKey] = (costByAction[s.actionKey] || 0) + aCost;
+        benefitByAction[s.actionKey] = (benefitByAction[s.actionKey] || 0) + (s.benefit || 0);
+      });
+      const globalMax = Math.max(...Object.values(peByAction), 1);
+      let totalSKUs = 0, totalVal = 0, totalCost = 0, totalBenefit = 0;
+      const tiersHtml = TIERS.map(tier => {
+        const tierSKUs = tier.actions.reduce((a, ak) => a + (skusByAction[ak] || 0), 0);
+        const tierVal = tier.actions.reduce((a, ak) => a + (valByAction[ak] || 0), 0);
+        const tierPE = tier.actions.reduce((a, ak) => a + (peByAction[ak] || 0), 0);
+        totalSKUs += tierSKUs; totalVal += tierVal;
+        return `<div class="tier-section">
+      <div class="tier-header">
+        <span class="tier-badge ${tier.css}">${tier.label}</span>
+        <span class="tier-sub">${tier.sub}</span>
+        <span style="margin-left:auto;font-size:.8rem;font-weight:700;color:var(--gray)">${tierSKUs} SKUs &nbsp;\u00b7&nbsp; \u20AC${tierVal >= 1000 ? (tierVal / 1000).toFixed(0) + 'k' : Math.round(tierVal)} &nbsp;\u00b7&nbsp; ${Math.round(tierPE)} PE</span>
+      </div>
+      ${tier.actions.map(ak => {
+          const a = ACTIONS[ak], pe = peByAction[ak] || 0, cnt = skusByAction[ak] || 0, val = valByAction[ak] || 0;
+          const cost = Math.round(costByAction[ak] || 0);
+          const benefit = Math.round(benefitByAction[ak] || 0);
+          totalCost += cost; totalBenefit += benefit;
+          return `<div class="tier-action-row">
+          <div class="tier-action-name">${a.label}</div>
+          <div class="tier-action-directive">${a.directive}</div>
+          <div class="tier-action-val" style="text-align:center"><span style="font-weight:800">${cnt}</span> <span style="font-size:.7rem;color:var(--gray-light)">SKUs</span></div>
+          <div class="tier-action-val" style="text-align:right">\u20AC${val >= 1000 ? (val / 1000).toFixed(0) + 'k' : Math.round(val).toLocaleString()}</div>
+          <div class="tier-action-bar"><div class="tier-action-fill" style="width:${pe / globalMax * 100}%;background:${ACTION_COLORS[ak]}">${pe > globalMax * .06 ? Math.round(pe) + ' PE' : ''}</div></div>
+          <div class="tier-action-val" style="text-align:right">\u20AC${cost >= 1000 ? (cost / 1000).toFixed(0) + 'k' : cost}</div>
+          <div class="tier-action-val" style="text-align:right;color:var(--protect-color);font-weight:800">\u20AC${benefit >= 1000 ? (benefit / 1000).toFixed(0) + 'k' : benefit}</div>
+        </div>`;
+        }).join('')}
+    </div>`;
+      }).join('');
+      document.getElementById('tier-waterfall').innerHTML = tiersHtml + `<div class="tier-action-row" style="border-top:2px solid var(--charcoal);font-weight:800;background:var(--bg)">
+        <div class="tier-action-name" style="font-weight:900">TOTAL</div>
+        <div></div>
+        <div style="text-align:center">${totalSKUs}</div>
+        <div style="text-align:right">\u20AC${totalVal >= 1000 ? (totalVal / 1000).toFixed(0) + 'k' : Math.round(totalVal)}</div>
+        <div></div>
+        <div style="text-align:right">\u20AC${totalCost >= 1000 ? (totalCost / 1000).toFixed(0) + 'k' : totalCost}</div>
+        <div style="text-align:right;color:var(--protect-color)">\u20AC${totalBenefit >= 1000 ? (totalBenefit / 1000).toFixed(0) + 'k' : totalBenefit}</div>
+      </div>`;
+    }
+
+    // ============ TABLE ============
+    function buildTable(d) {
+      document.getElementById('tbody').innerHTML = d.map(s => {
+        const tc = TIER_CSS[s.tier];
+        const expLabel = s.expDays ? (s.expDays <= 60 ? s.expDays + 'd' : s.expDays <= 180 ? Math.round(s.expDays/30) + 'mo' : '\u2014') : '\u2014';
+        return `<tr>
+    <td class="mono">${s.sku}</td><td>${s.product}</td>
+    <td><span class="badge b-season">${s.season}</span></td>
+    <td>${s.location}</td>
+    <td>${expLabel}</td>
+    <td>${s.leadTimeDays}d</td>
+    <td>${s.daysCover}d</td>
+    <td>${s.margin}</td>
+    <td class="text-r">${s.units.toLocaleString()}</td>
+    <td class="text-r">${s.paletteEquiv.toFixed(1)}</td>
+    <td class="text-r">\u20AC${s.totalValue.toLocaleString()}</td>
+    <td><span class="badge b-${s.priority.toLowerCase()}">${s.priority}</span></td>
+    <td><span class="badge b-${tc}">${s.tierLabel}</span></td>
+    <td><span class="badge b-action">${s.action}</span></td>
+    <td><span class="badge ${s.risk === 'High Risk' ? 'b-risk' : s.risk === 'Medium Risk' ? 'b-p3' : 'b-p5'}">${s.risk}</span></td></tr>`;
+      }).join('');
+      document.getElementById('table-count').textContent = `\u2014 ${d.length} of ${allSKUs.length}`;
+    }
+
+    function render(d) { buildSummary(d); buildPriCards(d); buildTierWaterfall(d); buildTable(d); }
+
+    // ============ FILTERS ============
+    function populateFilters() {
+      [...new Set(allSKUs.map(s => s.action))].sort().forEach(a => { const o = document.createElement('option'); o.value = a; o.textContent = a; document.getElementById('f-action').appendChild(o); });
+    }
+    function applyFilters() {
+      const fp = document.getElementById('f-priority').value, fs = document.getElementById('f-season').value, fl = document.getElementById('f-location').value, fa = document.getElementById('f-action').value, fr = document.getElementById('f-risk').value;
+      filtered = allSKUs.filter(s => (fp === 'all' || s.priority === fp) && (fs === 'all' || s.season === fs) && (fl === 'all' || s.location === fl) && (fa === 'all' || s.action === fa) && (fr === 'all' || s.risk === fr));
+      expandedPri = null;
+      render(filtered);
+    }
+    let sortCol = -1, sortAsc = true;
+    function sortTable(col) {
+      if (sortCol === col) sortAsc = !sortAsc; else { sortCol = col; sortAsc = true; }
+      const keys = ['sku', 'product', 'season', 'location', 'expDays', 'leadTimeDays', 'daysCover', 'margin', 'units', 'paletteEquiv', 'totalValue', 'priority', 'tierLabel', 'action', 'risk'];
+      const k = keys[col], nums = ['units', 'totalValue', 'paletteEquiv', 'expDays', 'leadTimeDays', 'daysCover'], po = { P1: 1, P2: 2, P3: 3, P4: 4, P5: 5 };
+      filtered.sort((a, b) => { let va = a[k], vb = b[k]; if (k === 'priority') { va = po[va]; vb = po[vb]; } else if (nums.includes(k)) { va = +va; vb = +vb; } else { va = String(va).toLowerCase(); vb = String(vb).toLowerCase(); } return va < vb ? (sortAsc ? -1 : 1) : va > vb ? (sortAsc ? 1 : -1) : 0; });
+      buildTable(filtered);
+    }
+
+    // ============ PAGE 2: ARCHETYPE CATALOG ============
+    let archFilter = 'all';
+    function buildArchCatalog() {
+      // Build filter buttons
+      const filterEl = document.getElementById('arch-filters');
+      filterEl.innerHTML = `
+    <label style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gray-light)">Filter:</label>
+    <button class="arch-filter-btn${archFilter === 'all' ? ' active' : ''}" onclick="setArchFilter('all')">All (${ARCHETYPE_ORDER.length})</button>
+    <button class="arch-filter-btn${archFilter === 'EXIT' ? ' active-exit' : ''}" onclick="setArchFilter('EXIT')">Exit</button>
+    <button class="arch-filter-btn${archFilter === 'ACCELERATE' ? ' active-accel' : ''}" onclick="setArchFilter('ACCELERATE')">Accelerate</button>
+    <button class="arch-filter-btn${archFilter === 'PROTECT' ? ' active-protect' : ''}" onclick="setArchFilter('PROTECT')">Protect</button>
+    <span style="margin-left:.5rem;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gray-light)">Priority:</span>
+    ${['P1', 'P2', 'P3', 'P4', 'P5'].map(p => `<button class="arch-filter-btn${archFilter === p ? ' active' : ''}" onclick="setArchFilter('${p}')" style="color:${archFilter === p ? '#fff' : PC[p]}">${p}</button>`).join('')}
+  `;
+
+      const catalog = document.getElementById('arch-catalog');
+      let html = '';
+      const archKeys = ARCHETYPE_ORDER.filter(k => {
+        const arch = ARCHETYPES[k];
+        if (archFilter === 'all') return true;
+        if (archFilter === 'EXIT' || archFilter === 'ACCELERATE' || archFilter === 'PROTECT') return arch.tier === archFilter;
+        return arch.priorities.includes(archFilter);
+      });
+
+      // Flat grid — no tier group headers (they break the 3-col grid)
+      archKeys.forEach(ak => {
+        const arch = ARCHETYPES[ak];
+        const items = allSKUs.filter(s => s.archetype === ak);
+        const val = items.reduce((a, s) => a + s.totalValue, 0);
+        const space = Math.round(items.reduce((a, s) => a + s.paletteEquiv, 0));
+        const tc = TIER_CSS[arch.tier];
+        const tierColor = arch.tier === 'EXIT' ? 'var(--exit-color)' : arch.tier === 'ACCELERATE' ? 'var(--accel-color)' : 'var(--protect-color)';
+        const tierBg = arch.tier === 'EXIT' ? 'var(--exit-bg)' : arch.tier === 'ACCELERATE' ? 'var(--accel-bg)' : 'var(--protect-bg)';
+
+        html += `<div class="arch-card">
+      <div class="arch-card-bar" style="background:${ACTION_COLORS[arch.actions[0]] || '#5A646E'}"></div>
+      <div class="arch-card-body">
+        <div class="arch-card-header">
+          <div class="arch-card-name">${arch.name}</div>
+          <div class="arch-card-badges">
+            <span class="badge b-${tc}">${arch.tier === 'EXIT' ? 'Exit' : arch.tier === 'ACCELERATE' ? 'Accelerate' : 'Protect'}</span>
+            ${arch.priorities.map(p => `<span class="badge b-${p.toLowerCase()}">${p}</span>`).join('')}
+          </div>
+        </div>
+        <div class="arch-card-action-box" style="background:${tierBg};border-left:3px solid ${tierColor}">
+          <div class="arch-card-action-label" style="color:${tierColor}">Action</div>
+          <div class="arch-card-action-text">${arch.recAction}</div>
+        </div>
+        <div class="arch-card-reason">${arch.reasoning}</div>
+        <div class="arch-card-attrs">
+          <div class="arch-card-attrs-title">Defining Attributes</div>
+          <div class="arch-attr-grid">
+            ${arch.attrs.map(a => `<span class="arch-attr-tag fixed">${a.label}: ${a.values[0]}${a.values.length > 1 ? ' +' : ''}  </span>`).join('')}
+          </div>
+        </div>
+        <div class="arch-card-stats">
+          <div><div class="arch-stat-label">SKUs</div><div class="arch-stat-val">${items.length}</div></div>
+          <div><div class="arch-stat-label">Value</div><div class="arch-stat-val">\u20AC${val >= 1000 ? (val / 1000).toFixed(0) + 'k' : Math.round(val)}</div></div>
+          <div><div class="arch-stat-label">Space</div><div class="arch-stat-val">${space} PE</div></div>
+        </div>
+      </div>
+    </div>`;
+      });
+      catalog.innerHTML = html;
+    }
+
+    function setArchFilter(f) {
+      archFilter = f;
+      buildArchCatalog();
+    }
+
+    // ============ HIDDEN THRESHOLDS (used by classify for off-season) ============
+    function ensureThresholds() {
+      if (!document.getElementById('th-carry')) {
+        const d = document.createElement('div');
+        d.style.display = 'none';
+        d.innerHTML = `<input id="th-carry" value="15"><input id="th-months" value="6"><input id="th-margin" value="20"><input id="th-fast" value="90"><input id="th-scrap-disc" value="70">`;
+        document.body.appendChild(d);
+      }
+    }
+
+    function setCurrency(btn) {
+      document.querySelectorAll('.settings-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function showPage(p) {
+      const pageIdx = { dashboard: 0, tree: 1, ask: 2, settings: 3 };
+      document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+      document.getElementById('page-' + p).classList.add('active');
+      document.querySelectorAll('.nav-tab')[pageIdx[p] || 0].classList.add('active');
+      if (p === 'tree') buildArchCatalog();
+    }
+
+    ensureThresholds();
+    populateFilters(); render(allSKUs);
+  </script>
+</body>
+
+</html>
